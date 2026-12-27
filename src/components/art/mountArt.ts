@@ -1,6 +1,7 @@
+import { inkFade, THEME_FADE_MS } from '@/lib/theme'
 import { Push, TAU } from './halftone'
 import type { Box, Pen, Scene, SceneFactory, Stage } from './halftone'
-import { day, night } from './palette'
+import { blendPalettes, day, night } from './palette'
 
 const PHONE_WIDTH = 760
 const MIN_SCREEN = 600
@@ -24,6 +25,9 @@ export function mountArt(canvas: HTMLCanvasElement, create: SceneFactory, option
   const push = new Push()
   const at = { x: 0, y: 0 }
   let dark = options.dark
+  const palette = { ...(dark ? night : day) }
+  let fadeFrom = palette
+  let faded = THEME_FADE_MS
   let width = 0
   let height = 0
   let scene: Scene | null = null
@@ -96,11 +100,18 @@ export function mountArt(canvas: HTMLCanvasElement, create: SceneFactory, option
     }
   }
 
+  const fade = (ms: number) => {
+    if (faded >= THEME_FADE_MS) return
+    faded = Math.min(THEME_FADE_MS, faded + ms)
+    blendPalettes(palette, fadeFrom, dark ? night : day, inkFade(faded))
+  }
+
   const animate = (now: number) => {
     elapsed = Math.min(MAX_STEP_MS, lastFrame === null ? 1000 / 60 : now - lastFrame)
     lastFrame = now
     clock += elapsed
     push.step(elapsed)
+    fade(elapsed)
     render()
     frame = requestAnimationFrame(animate)
   }
@@ -108,8 +119,10 @@ export function mountArt(canvas: HTMLCanvasElement, create: SceneFactory, option
   const start = () => {
     cancelAnimationFrame(frame)
     lastFrame = null
-    if (reducedMotion.matches) renderStill()
-    else frame = requestAnimationFrame(animate)
+    if (reducedMotion.matches) {
+      fade(Infinity)
+      renderStill()
+    } else frame = requestAnimationFrame(animate)
   }
 
   const build = () => {
@@ -129,7 +142,7 @@ export function mountArt(canvas: HTMLCanvasElement, create: SceneFactory, option
       height,
       screen,
       phone,
-      palette: dark ? night : day,
+      palette,
       active,
       pointer,
       entry: (index) => {
@@ -185,7 +198,9 @@ export function mountArt(canvas: HTMLCanvasElement, create: SceneFactory, option
     setDark(next) {
       if (next === dark) return
       dark = next
-      build()
+      fadeFrom = { ...palette }
+      faded = 0
+      if (reducedMotion.matches) start()
     },
     destroy() {
       cancelAnimationFrame(frame)

@@ -27,7 +27,8 @@ export type Stage = {
   /** Height of the visible window, even when the page is taller. */
   readonly screen: number
   readonly phone: boolean
-  readonly palette: Palette
+  /** Changes in place while day turns to night, so read a color when drawing with it. */
+  readonly palette: Readonly<Palette>
   /** The list entry being pointed at, focused or read, or -1. */
   active: number
   pointer: { x: number; y: number } | null

@@ -1,4 +1,36 @@
 /* The Tide design: warm paper, serif headings, fine rules, one reading column. */
+
+/* Registered as colors, so they can fade between day and night. */
+@property --paper {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f1efe6;
+}
+
+@property --ink {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #171814;
+}
+
+@property --gray {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #62675e;
+}
+
+@property --rule {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #dcdcd4;
+}
+
+@property --hot {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #b04224;
+}
+
 :root {
   --paper: #f1efe6;
   --ink: #171814;
@@ -32,6 +64,21 @@
   html {
     scroll-behavior: smooth;
   }
+
+  /* The paper fades slowly. Everything on it changes in the middle, quickly, so
+     it never sinks into the paper for long. theme.ts has the same times for the artwork. */
+  :root {
+    transition-timing-function: ease-in-out;
+    transition-property: --ink, --gray, --rule, --hot, --paper;
+    transition-duration: 0.28s, 0.28s, 0.28s, 0.28s, 0.7s;
+    transition-delay: 0.21s, 0.21s, 0.21s, 0.21s, 0s;
+  }
+}
+
+[data-theme-fading] *,
+[data-theme-fading] *::before,
+[data-theme-fading] *::after {
+  transition: none !important;
 }
 
 body {
@@ -270,7 +317,7 @@ body {
 /* The car holds the middle, and the roles pass below it. See WorkPage.tsx and cableCar.ts. */
 .work li {
   position: absolute;
-  top: calc(var(--middle) + 34px);
+  top: calc(var(--middle) + clamp(48px, 6.6vh, 64px));
   left: calc(50% - 11.5vw);
   width: 23vw;
   --away: calc(var(--place, 0) - var(--stop));
@@ -315,11 +362,11 @@ body {
 
 .route {
   position: absolute;
-  bottom: clamp(20px, 4.4vh, 44px);
+  bottom: clamp(26px, 5.4vh, 54px);
   left: 50%;
   display: grid;
   grid-template-columns: repeat(var(--stops), 1fr);
-  width: min(1120px, 92vw);
+  width: min(540px, 60vw);
   transform: translateX(-50%);
   animation: appear 0.9s ease 0.5s backwards;
 }
@@ -328,10 +375,10 @@ body {
 .route::before,
 .route::after {
   position: absolute;
-  top: 9px;
+  top: 50%;
   left: calc(50% / var(--stops));
   width: calc(100% - 100% / var(--stops));
-  height: 2px;
+  height: 1px;
   background: var(--rule);
   content: "";
 }
@@ -346,52 +393,53 @@ body {
 .route button {
   position: relative;
   z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 6px;
-  color: var(--gray);
-  font-size: clamp(14px, 1.08vw, 17px);
-  line-height: 1.2;
+  display: grid;
+  height: 36px;
+  place-items: center;
   cursor: pointer;
 }
 
 .route button::before {
-  flex: none;
-  width: 12px;
-  height: 12px;
-  border: 2px solid var(--gray);
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--gray);
   border-radius: 50%;
   background: var(--paper);
   content: "";
   transition: background 0.25s, border-color 0.25s, scale 0.25s;
 }
 
-.route button:hover {
-  color: var(--hot);
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-.route button:hover::before,
-.route [aria-current]::before,
-.route [aria-current] ~ button:hover::before {
+/* Stops passed, the one the car is at, and the one being pointed at */
+.route button:not([aria-current] ~ button)::before,
+.route button:hover::before {
   border-color: var(--hot);
-}
-
-/* Stops already passed */
-.route button:not([aria-current]):not([aria-current] ~ button)::before {
-  border-color: var(--hot);
-}
-
-.route [aria-current] {
-  color: var(--hot);
 }
 
 .route [aria-current]::before {
   background: var(--hot);
-  scale: 1.35;
+}
+
+.route button:is(:hover, :focus-visible)::before {
+  scale: 1.45;
+}
+
+/* A stop's name shows while it is pointed at. */
+.route span {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  color: var(--hot);
+  font-size: 15px;
+  line-height: 1;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%);
+  transition: opacity 0.2s;
+}
+
+.route button:is(:hover, :focus-visible) span {
+  opacity: 1;
 }
 
 .posts li {

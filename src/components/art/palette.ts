@@ -27,6 +27,23 @@ export const night: Palette = {
 export const withAlpha = (color: string, alpha: number) =>
   color + Math.round(alpha * 255).toString(16).padStart(2, '0')
 
+/** The `#rrggbb` color `share` of the way from one to another. */
+export function blend(from: string, to: string, share: number): string {
+  let color = '#'
+  for (let i = 1; i < 7; i += 2) {
+    const [a, b] = [parseInt(from.slice(i, i + 2), 16), parseInt(to.slice(i, i + 2), 16)]
+    color += Math.round(a + (b - a) * share)
+      .toString(16)
+      .padStart(2, '0')
+  }
+  return color
+}
+
+/** Writes the palette `share` of the way from one to another into `into`. */
+export function blendPalettes(into: Palette, from: Palette, to: Palette, share: number): void {
+  for (const name of Object.keys(into) as (keyof Palette)[]) into[name] = blend(from[name], to[name], share)
+}
+
 const named = new Map<number, string>()
 
 /** A CSS color for a pixel, rounded so neighboring dots share a fill. */

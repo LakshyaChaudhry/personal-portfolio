@@ -156,7 +156,7 @@ export default function WorkPage() {
           const index = last - i
           return (
             <button key={index} type="button" aria-current={index === stop || undefined} onClick={() => goTo(index)}>
-              {index === last ? 'Projects' : stops[index]}
+              <span>{index === last ? 'Projects' : stops[index]}</span>
             </button>
           )
         })}
