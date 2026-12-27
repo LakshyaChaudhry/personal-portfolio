@@ -12,6 +12,16 @@
     
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     
+    <!-- Set the theme before first paint. src/lib/theme.ts takes over from here. -->
+    <script>
+      (function () {
+        var stored = null;
+        try { stored = localStorage.getItem('theme'); } catch (e) {}
+        var dark = stored === 'dark' || (stored === null && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.classList.toggle('dark', dark);
+      })();
+    </script>
+
     <!-- Primary Meta Tags -->
     <title>Lakshya Chaudhry - Portfolio Website</title>
     <meta name="title" content="Lakshya Chaudhry - Portfolio Website" />
@@ -75,7 +85,7 @@
       })(window, document, "clarity", "script", "rs1hfsmyw5");
     </script>
   </head>
-  <body class="min-h-screen bg-[#f0f0f0]">
+  <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

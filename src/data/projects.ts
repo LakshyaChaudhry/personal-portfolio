@@ -1,8 +1,54 @@
 import { buildWork, on } from '../domain/cards'
 import type { CardDraft, ExperienceDraft } from '../domain/cards'
 import { RL_OR_DATA_PAPER_URL } from '../content/papers'
+import { varianceStarted } from '../content/role'
+
+// Included only once `varianceStarted` is true. See src/content/role.ts.
+const variance = {
+  id: "exp-variance",
+  title: "Variance",
+  role: "Machine Learning Intern",
+  period: "2027 – Present",
+  tags: ["Machine Learning"],
+  home: {
+    title: "Variance",
+    role: "Machine learning intern",
+    period: "2027–present",
+    href: "https://www.variance.com/",
+  },
+} as const satisfies ExperienceDraft
 
 const experience = [
+  ...(varianceStarted ? [variance] : []),
+  {
+    id: "exp-purdue",
+    title: "Purdue University",
+    role: "Undergraduate Researcher",
+    period: "2026 – Present",
+    tags: [
+      "Advised by Dr. Ruqi Zhang",
+    ],
+    home: {
+      title: "Purdue University",
+      role: "Undergraduate researcher",
+      period: "2026–present",
+      note: "Long-horizon agentic RL with Prof. Ruqi Zhang",
+    },
+  },
+  {
+    id: "exp-0",
+    title: "Cisco",
+    role: "AI/ML Engineering Intern",
+    period: "Summer 2026",
+    tags: [
+      "AI/ML",
+    ],
+    home: {
+      title: "Cisco AI Defense",
+      role: "AI/ML engineering intern",
+      period: "2026",
+    },
+  },
   {
     id: "exp-mars",
     title: "Cambridge AI Safety Hub",
@@ -13,24 +59,11 @@ const experience = [
       "AI Security",
       "Alignment",
     ],
-  },
-  {
-    id: "exp-purdue",
-    title: "Purdue University",
-    role: "Undergraduate Researcher",
-    period: "",
-    tags: [
-      "Advised by Dr. Ruqi Zhang",
-    ],
-  },
-  {
-    id: "exp-0",
-    title: "Cisco",
-    role: "AI/ML Engineering Intern",
-    period: "Summer 2026",
-    tags: [
-      "AI/ML",
-    ],
+    home: {
+      title: "Cambridge AI Safety Hub",
+      role: "MARS research fellow",
+      period: "2026",
+    },
   },
   {
     id: "exp-1",
@@ -43,6 +76,11 @@ const experience = [
       "RAG",
       "Vector Search",
     ],
+    home: {
+      title: "TrustCircle",
+      role: "Machine learning intern",
+      period: "2025",
+    },
   },
   {
     id: "exp-2",
@@ -97,6 +135,12 @@ const cards = [
     writeup: "rl-or-data",
     paper: RL_OR_DATA_PAPER_URL,
     code: "https://github.com/LakshyaChaudhry/rl-or-data",
+    home: {
+      title: "Is it RL or Data?",
+      question: "How much of GRPO’s advantage survives when you train on the same prompts?",
+      venue: "Preprint · 2026",
+      opens: "Writeup",
+    },
   },
   {
     id: "res-beyond-lie-detection",
@@ -109,9 +153,16 @@ const cards = [
       "PyTorch",
       "TransformerLens",
     ],
-    status: { kind: 'accepted', venue: 'ICML 2026 TAIGR' },
+    status: { kind: 'accepted', venue: 'ICML 2026 TAIGR Workshop' },
     writeup: "beyond-lie-detection",
+    paper: "https://openreview.net/forum?id=ZqavrFZsZm",
     code: "https://github.com/LakshyaChaudhry/bench-af",
+    home: {
+      title: "Beyond Lie Detection",
+      question: "Can a model’s activations distinguish alignment faking from ordinary lying?",
+      venue: "ICML 2026 · TAIGR Workshop",
+      opens: "Writeup",
+    },
   },
   {
     id: "res-sample-whitebox-af",
@@ -124,9 +175,16 @@ const cards = [
       "PyTorch",
       "TransformerLens",
     ],
-    status: { kind: 'accepted', venue: 'ICML 2026' },
+    status: { kind: 'accepted', venue: 'ICML 2026 Mechanistic Interpretability Workshop' },
     writeup: "beyond-lie-detection",
+    paper: "https://openreview.net/forum?id=DwISGjooDa",
     code: "https://github.com/LakshyaChaudhry/bench-af",
+    home: {
+      title: "Sample-Level White-Box Detection of Alignment Faking",
+      question: "How well do probes transfer between models after fine-tuning?",
+      venue: "ICML 2026 · Mechanistic Interpretability Workshop",
+      opens: "Paper",
+    },
   },
   {
     id: "res-colm",
@@ -142,6 +200,12 @@ const cards = [
     status: { kind: 'preprint' },
     publishedOn: on('2025-11-01'),
     paper: "https://arxiv.org/abs/2604.23057",
+    home: {
+      title: "Don’t Make the LLM Read the Graph: Make the Graph Think",
+      question: "Why do agents playing Hanabi ignore correct advice from a planner?",
+      venue: "Preprint · 2026",
+      opens: "Paper",
+    },
   },
   {
     id: "proj-distill",
@@ -207,12 +271,19 @@ const cards = [
       "React",
       "TypeScript",
       "Tailwind CSS",
-      "Framer Motion",
+      "Canvas",
     ],
     publishedOn: on('2024-08-01'),
     code: "https://github.com/LakshyaChaudhry/personal-portfolio",
   },
 ] as const satisfies readonly CardDraft[]
+
+/** Education and programs, newest first. */
+export const programs = [
+  { name: "Y Combinator", detail: "Startup School SF 2026", period: "2026" },
+  { name: "Blue Dot Impact", detail: "Technical AI Safety Course", period: "2026" },
+  { name: "NVIDIA", detail: "Building Multimodal AI Agents", period: "2026" },
+] as const
 
 export const { experienceRows, cardFaces } = buildWork({ experience, cards })
 

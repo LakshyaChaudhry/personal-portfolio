@@ -23,6 +23,24 @@ type CardBase = {
   readonly status?: VenueStatus
   readonly paper?: PaperHref
   readonly code?: `https://${string}`
+  /** Shorter wording for the homepage. Cards without it are not listed there. */
+  readonly home?: HomeResearch
+}
+
+export type HomeResearch = {
+  readonly title: string
+  readonly question: string
+  readonly venue: string
+  /** Which of the card's links the title opens. */
+  readonly opens: 'Writeup' | 'Paper'
+}
+
+export type HomeExperience = {
+  readonly title: string
+  readonly role: string
+  readonly period: string
+  readonly note?: string
+  readonly href?: `https://${string}`
 }
 
 export type CardDraft =
@@ -38,6 +56,8 @@ export type ExperienceDraft = {
   readonly role: string
   readonly period: string
   readonly tags: readonly [string, ...string[]]
+  /** Shorter wording for the homepage. Rows without it appear under earlier roles. */
+  readonly home?: HomeExperience
 }
 
 export type WorkDraft = {
@@ -59,6 +79,7 @@ export type CardFace = {
   readonly status?: { readonly label: string; readonly tone: 'accepted' | 'review' | 'sky' | 'neutral' }
   readonly activation: CardLink
   readonly links: readonly Extract<CardLink, { readonly external: true }>[]
+  readonly home?: HomeResearch
 }
 
 export type ExperienceRow = {
@@ -67,6 +88,7 @@ export type ExperienceRow = {
   readonly role: string
   readonly period: string
   readonly tags: readonly string[]
+  readonly home?: HomeExperience
 }
 
 export type WorkCatalog = {
@@ -82,6 +104,7 @@ type Resolved = {
   readonly tags: readonly string[]
   readonly status?: VenueStatus
   readonly publishedOn: IsoDate
+  readonly home?: HomeResearch
 } & (
   | {
       readonly writeup: BlogSlug
@@ -199,6 +222,7 @@ function resolveCard(card: CardDraft): Resolved {
     summary: card.summary,
     tags: card.tags,
     status: card.status,
+    home: card.home,
   }
   if (card.writeup !== undefined) {
     return {
@@ -230,6 +254,9 @@ function resolveCard(card: CardDraft): Resolved {
 function toFace(card: Resolved): CardFace {
   const all = destinationLinks(card)
   const activation = all[0]
+  if (card.home !== undefined && !all.some((link) => link.label === card.home?.opens)) {
+    throw new Error(`card '${card.id}' has no ${card.home.opens} link for its title`)
+  }
   const links: Extract<CardLink, { readonly external: true }>[] = []
   for (const link of all.slice(1)) {
     if (!link.external) throw new Error(`card '${card.id}' leaked a writeup into links`)
@@ -244,6 +271,7 @@ function toFace(card: Resolved): CardFace {
     ...(card.status !== undefined ? { status: statusView(card.status) } : {}),
     activation,
     links,
+    ...(card.home !== undefined ? { home: card.home } : {}),
   }
 }
 
@@ -260,6 +288,7 @@ export function buildWork(input: WorkDraft): WorkCatalog {
       role: row.role,
       period: row.period,
       tags: [...row.tags],
+      ...(row.home !== undefined ? { home: row.home } : {}),
     }
   })
 

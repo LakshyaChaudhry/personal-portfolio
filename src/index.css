@@ -1,6 +1,7 @@
 /* src/index.css */
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "./styles/tide.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -112,8 +113,8 @@
 
 :root {
   --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --background: var(--paper);
+  --foreground: var(--ink);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
@@ -127,7 +128,7 @@
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
+  --border: var(--rule);
   --input: oklch(0.922 0 0);
   --ring: oklch(0.708 0 0);
   --chart-1: oklch(0.646 0.222 41.116);
@@ -146,8 +147,8 @@
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
+  --background: var(--paper);
+  --foreground: var(--ink);
   --card: oklch(0.205 0 0);
   --card-foreground: oklch(0.985 0 0);
   --popover: oklch(0.205 0 0);
@@ -161,7 +162,7 @@
   --accent: oklch(0.269 0 0);
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
+  --border: var(--rule);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.556 0 0);
   --chart-1: oklch(0.488 0.243 264.376);
@@ -181,31 +182,31 @@
 
 /* Blog prose styling */
 .prose-blog {
-  @apply text-neutral-800 dark:text-neutral-200 leading-relaxed;
+  @apply text-(--ink) leading-relaxed;
 }
 
 .prose-blog h1 {
-  @apply text-3xl font-bold tracking-tight mt-12 mb-4 text-neutral-900 dark:text-white;
+  @apply text-3xl font-normal font-(family-name:--heading) tracking-[-0.04em] leading-tight mt-12 mb-4 text-(--ink);
 }
 
 .prose-blog h2 {
-  @apply text-2xl font-bold tracking-tight mt-10 mb-4 text-neutral-900 dark:text-white;
+  @apply text-2xl font-normal font-(family-name:--heading) tracking-[-0.04em] leading-tight mt-10 mb-4 text-(--ink);
 }
 
 .prose-blog h3 {
-  @apply text-xl font-semibold mt-8 mb-3 text-neutral-900 dark:text-white;
+  @apply text-xl font-semibold mt-8 mb-3 text-(--ink);
 }
 
 .prose-blog p {
-  @apply mb-6 font-light;
+  @apply mb-6;
 }
 
 .prose-blog a {
-  @apply underline underline-offset-4 decoration-neutral-400 hover:decoration-neutral-900 dark:hover:decoration-white transition-colors;
+  @apply underline underline-offset-4 decoration-(--rule) transition-colors;
 }
 
 .prose-blog strong {
-  @apply font-semibold text-neutral-900 dark:text-white;
+  @apply font-semibold text-(--ink);
 }
 
 .prose-blog ul,
@@ -222,19 +223,19 @@
 }
 
 .prose-blog li {
-  @apply mb-2 font-light;
+  @apply mb-2;
 }
 
 .prose-blog blockquote {
-  @apply border-l-2 border-neutral-300 dark:border-white/20 pl-6 italic text-neutral-600 dark:text-neutral-400 my-6;
+  @apply border-l-2 border-(--gray) pl-6 italic text-(--gray) my-6;
 }
 
 .prose-blog code {
-  @apply font-mono text-sm bg-neutral-100 dark:bg-neutral-800 px-1.5 py-0.5 rounded;
+  @apply font-mono text-sm bg-(--rule)/60 px-1.5 py-0.5 rounded;
 }
 
 .prose-blog pre {
-  @apply bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-white/10 rounded-sm p-6 overflow-x-auto mb-6;
+  @apply bg-(--rule)/40 border border-(--rule) rounded-sm p-6 overflow-x-auto mb-6;
 }
 
 .prose-blog pre code {
@@ -242,7 +243,7 @@
 }
 
 .prose-blog hr {
-  @apply border-neutral-200 dark:border-white/10 my-10;
+  @apply border-(--rule) my-10;
 }
 
 .prose-blog img {
@@ -254,21 +255,18 @@
 }
 
 .prose-blog thead {
-  @apply border-b-2 border-neutral-300 dark:border-white/20;
+  @apply border-b-2 border-(--gray);
 }
 
 .prose-blog th {
-  @apply text-left font-semibold py-2 px-3 text-neutral-900 dark:text-white;
+  @apply text-left font-semibold py-2 px-3 text-(--ink);
 }
 
 .prose-blog td {
-  @apply py-2 px-3 border-b border-neutral-200 dark:border-white/10 font-light;
+  @apply py-2 px-3 border-b border-(--rule);
 }
 
 @layer base {
-  html {
-    scroll-behavior: smooth;
-  }
   * {
     @apply border-border outline-ring/50;
   }

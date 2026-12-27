@@ -1,51 +1,41 @@
-# Personal Portfolio V2
+# Personal Portfolio
 
-A modern, responsive portfolio website built with React, TypeScript, and Tailwind CSS. Features a clean design with light/dark mode support.
+The source for [laksh.us](https://laksh.us): a full-screen halftone Golden Gate, then one narrow reading column with research, work and posts.
 
 ## ✨ Features
 
-- 🌓 **Dark/Light Mode**: Seamless theme switching with persistent preferences
-- 📱 **Fully Responsive**: Optimized for all screen sizes
-- ⚡ **Fast Performance**: Built with Vite for lightning-fast development and builds
-- 🎨 **Modern Design**: Clean, minimalist interface inspired by contemporary web design
-- 🎭 **Smooth Animations**: Powered by Framer Motion
-- 📧 **Contact Form**: Integrated contact functionality
-- 🎯 **SEO Optimized**: Proper meta tags and semantic HTML
+- **Halftone bay**: a canvas scene whose dots scatter near the pointer, settle, then stop using the CPU
+- **Day and night**: click the artwork or the footer control; the choice is remembered
+- **Accessible**: keyboard and touch support, reduced motion, and a static image when canvas is unavailable
+- **MDX posts** at `/blog`, projects and earlier roles at `/projects`
 
 ## 🛠️ Tech Stack
 
 - **Framework**: React 19
 - **Language**: TypeScript
 - **Styling**: Tailwind CSS v4
-- **Animations**: Framer Motion
+- **Artwork**: Canvas 2D
 - **Build Tool**: Vite
-- **Icons**: Lucide React
+- **Posts**: MDX
 - **Deployment**: Vercel
 
 ## 📂 Project Structure
 
 ```
-personal-portfolio/
-├── src/
-│   ├── components/       # React components
-│   │   ├── HomePage.tsx
-│   │   ├── Navigation.tsx
-│   │   ├── CodingProjects.tsx
-│   │   ├── ProjectCard.tsx
-│   │   ├── Experience.tsx
-│   │   ├── timeline.tsx
-│   │   └── Blog.tsx
-│   ├── contexts/         # React contexts
-│   │   └── ThemeContext.tsx
-│   ├── data/            # Static data
-│   │   └── projects.ts
-│   ├── lib/             # Utilities
-│   │   └── utils.ts
-│   ├── App.tsx          # Main app component
-│   ├── main.tsx         # Entry point
-│   └── index.css        # Global styles
-├── public/              # Static assets
-└── api/                 # API routes
+src/
+├── pages/              # HomePage, ProjectsPage
+├── components/
+│   ├── home/           # Hero and the halftone bay (scene, motion, controller)
+│   ├── site/           # Navigation, footer, scrolling, paper/code/writeup links
+│   └── blog/           # Post list and post pages
+├── content/
+│   ├── role.ts         # The Variance start setting
+│   ├── profile.ts      # Name and contact links
+│   └── blog/           # MDX posts
+├── data/projects.ts    # Research, projects, roles and programs
+├── domain/cards.ts     # Types and validation for that data
+├── lib/theme.ts        # Day and night preference
+└── styles/tide.css     # Colors, type and layout
 ```
 
 ## 🚀 Getting Started
@@ -89,38 +79,32 @@ npm run preview
 
 ## 🎨 Customization
 
-### Updating Projects
+### Switching the Variance role on
 
-Edit `src/data/projects.ts` to add or modify projects:
+One setting controls both the line under the name and the Variance row in Work: `VARIANCE_STARTED_ON_RELEASE` in `src/content/role.ts`.
 
-```typescript
-export const projects: Project[] = [
-  {
-    id: '1',
-    title: "Your Project",
-    shortDescription: "Brief description",
-    fullDescription: "Detailed description",
-    technologies: ["React", "TypeScript"],
-    githubLink: "https://github.com/...",
-    liveLink: "https://...",
-  },
-];
+| | Under the name | Variance in Work |
+| --- | --- | --- |
+| `false` (current release) | AI at Purdue | hidden |
+| `true` | ML @ Variance | first row |
+
+After the start is confirmed, change it to `true` and release. Nothing else needs editing.
+
+To look at either version without changing the setting:
+
+```bash
+npm run dev                                 # after the start (.env.development)
+VITE_VARIANCE_STARTED=false npm run dev     # before the start
+VITE_VARIANCE_STARTED=true npm run build    # a production build after the start
 ```
 
-### Updating Experience
+### Updating research, projects and roles
 
-Edit `src/components/timeline.tsx` to modify the experience timeline.
+Edit `src/data/projects.ts`. An entry with a `home` block appears on the homepage in that shorter wording. Projects, and roles without one, appear on `/projects`.
 
-### Changing Theme Colors
+### Changing theme colors
 
-Modify the color scheme in `src/index.css` under the `:root` and `.dark` selectors.
-
-## 📝 Sections
-
-1. **Home**: Introduction with social links
-2. **Projects**: Showcase of coding projects with detailed modals
-3. **Experience**: Professional timeline with company logos
-4. **About**: Personal information and contact form
+Edit the variables at the top of `src/styles/tide.css`. The artwork palettes are in `src/components/home/bayScene.ts`.
 
 ## 🌐 Deployment
 
@@ -145,8 +129,6 @@ This project is open source and available under the [MIT License](LICENSE).
 ## 🙏 Acknowledgments
 
 - Design inspiration from [krishgarg.ca](https://www.krishgarg.ca)
-- Icons by [Lucide](https://lucide.dev)
-- Animations by [Framer Motion](https://www.framer.com/motion)
 
 ---
 

@@ -21,9 +21,9 @@ it('exposes the catalog faces in research-then-date order', () => {
   ])
 
   expect(experienceRows.map((row) => row.id)).toEqual([
-    'exp-mars',
     'exp-purdue',
     'exp-0',
+    'exp-mars',
     'exp-1',
     'exp-2',
     'exp-3',
@@ -34,8 +34,14 @@ it('exposes the catalog faces in research-then-date order', () => {
     id: 'exp-purdue',
     title: 'Purdue University',
     role: 'Undergraduate Researcher',
-    period: '',
+    period: '2026 – Present',
     tags: ['Advised by Dr. Ruqi Zhang'],
+    home: {
+      title: 'Purdue University',
+      role: 'Undergraduate researcher',
+      period: '2026–present',
+      note: 'Long-horizon agentic RL with Prof. Ruqi Zhang',
+    },
   })
 
   const grpo = face('res-rl-or-data')
@@ -59,11 +65,11 @@ it('exposes the catalog faces in research-then-date order', () => {
   expect(face('res-beyond-lie-detection').summary).toContain('+28% AUROC')
   expect(face('res-beyond-lie-detection').summary).toContain('+33% AUPRC')
   expect(face('res-beyond-lie-detection').status).toEqual({
-    label: 'ICML 2026 TAIGR \u2014 accepted',
+    label: 'ICML 2026 TAIGR Workshop \u2014 accepted',
     tone: 'accepted',
   })
   expect(face('res-sample-whitebox-af').status).toEqual({
-    label: 'ICML 2026 \u2014 accepted',
+    label: 'ICML 2026 Mechanistic Interpretability Workshop \u2014 accepted',
     tone: 'accepted',
   })
 
@@ -85,4 +91,16 @@ it('exposes the catalog faces in research-then-date order', () => {
   expect(cardFaces.map((item) => item.tags.length)).toEqual([4, 4, 4, 4, 4, 4, 4, 4, 4])
   expect(JSON.stringify(cardFaces)).not.toMatch(/student|Purdue/i)
   expect(JSON.stringify(experienceRows)).not.toMatch(/\bstudent\b/i)
+})
+
+it('gives the homepage four papers with their own venues and links', () => {
+  const papers = cardFaces.filter((item) => item.home)
+  expect(papers.map((item) => item.home?.venue)).toEqual([
+    'Preprint · 2026',
+    'ICML 2026 · TAIGR Workshop',
+    'ICML 2026 · Mechanistic Interpretability Workshop',
+    'Preprint · 2026',
+  ])
+  expect(face('res-beyond-lie-detection').links[0]?.href).toBe('https://openreview.net/forum?id=ZqavrFZsZm')
+  expect(face('res-sample-whitebox-af').links[0]?.href).toBe('https://openreview.net/forum?id=DwISGjooDa')
 })
