@@ -1,9 +1,15 @@
+import { Link } from 'react-router-dom'
 import CardLinks, { SmartLink } from '@/components/site/CardLinks'
 import { cardFaces, experienceRows, programs } from '@/data/projects'
 
 export default function ProjectsPage() {
   return (
     <>
+      <Link to="/work" state={{ from: 'projects' }} className="back-arrow" aria-label="Back to Work">
+        <svg viewBox="0 0 12 20" aria-hidden="true">
+          <path d="M10 2 2 10l8 8" />
+        </svg>
+      </Link>
       <h1>Projects</h1>
       <section aria-label="Projects">
         {cardFaces

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { cableCar, STREET } from '@/components/art/cableCar'
 import LandmarkPage from '@/components/site/LandmarkPage'
 import { experienceRows } from '@/data/projects'
@@ -30,8 +30,10 @@ let climbed = false
 
 export default function WorkPage() {
   const listRef = useRef<HTMLOListElement>(null)
+  // Coming back from the projects page, the car is still at that stop.
+  const back = useLocation().state?.from === 'projects'
   const [{ ride, rider, scene }] = useState(() => {
-    const ride = new Ride(last, !climbed && !prefersStill())
+    const ride = new Ride(last, !climbed && !prefersStill(), back ? last : 0)
     const rider = {
       get place() {
         return ride.place

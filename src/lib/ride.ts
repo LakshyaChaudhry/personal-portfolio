@@ -25,10 +25,10 @@ export class Ride {
   private clock = 0
   private hurry = false
 
-  constructor(last: number, climbs: boolean) {
+  constructor(last: number, climbs: boolean, start = 0) {
     this.last = last
     this.climbing = climbs && last > 0
-    this.place = this.stop = this.climbing ? last : 0
+    this.place = this.stop = this.climbing ? last : start
   }
 
   get resting(): boolean {

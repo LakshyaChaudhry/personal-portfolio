@@ -674,6 +674,24 @@ body {
   transform: rotate(32deg);
 }
 
+/* A plain "<" above the title, with room around it to press */
+.back-arrow {
+  display: block;
+  width: fit-content;
+  margin: -12px 0 8px -14px;
+  padding: 12px 14px;
+  color: var(--gray);
+}
+
+.back-arrow svg {
+  display: block;
+  width: 12px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
 /* Posts */
 .back-link {
   display: inline-block;
