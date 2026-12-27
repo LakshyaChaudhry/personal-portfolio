@@ -9,7 +9,6 @@ export default function SiteFooter() {
       <a href={profile.email}>Email me</a>
       <a href={profile.github}>GitHub</a>
       <a href={profile.linkedin}>LinkedIn</a>
-      <a href={profile.x}>X</a>
       <Link to={{ pathname, hash: '#top' }}>Top</Link>
     </footer>
   )
