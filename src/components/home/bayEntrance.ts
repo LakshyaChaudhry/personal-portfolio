@@ -1,13 +1,13 @@
 import { sunIn, WATERLINE } from './bayScene'
 import type { Dot } from './bayScene'
 
-/** The name, navigation and links start to appear here, as the last drops land. */
-export const TEXT_AT_MS = 5000
+/** The name, navigation and links start to appear here, as the sun settles. */
+export const TEXT_AT_MS = 4900
 /** Everything is in place. */
-export const ENTRANCE_MS = 6100
+export const ENTRANCE_MS = 6000
 
 /** How a dot differs from its resting state at one moment. */
-export type Pose = { dy: number; alpha: number; scale: number }
+export type Pose = { dx: number; dy: number; alpha: number; scale: number }
 
 const clamp = (value: number) => Math.max(0, Math.min(1, value))
 const easeOut = (t: number) => 1 - (1 - t) ** 3
@@ -20,8 +20,8 @@ function scatter(x: number, y: number): number {
 }
 
 /**
- * The arrival: the sun rises alone, its light spreads over the water, the
- * shores come up, and then the bridge falls into place as a slow rain.
+ * The arrival: the tide washes in from the left, the bridge lifts out of the
+ * water behind it, and the sun comes up last.
  *
  * Returns a function that writes the pose of dot `i` at `clock` ms into `pose`.
  */
@@ -30,29 +30,33 @@ export function planEntrance(dots: readonly Dot[], width: number, height: number
   const sunTravel = WATERLINE * height - (sun.v * height - sun.radius)
 
   const plans = dots.map((dot) => {
+    const u = dot.x / width
     const v = dot.y / height
     const random = scatter(dot.x, dot.y)
-    const fromSun = Math.abs(dot.x / width - sun.u)
     switch (dot.part) {
-      case 'sun':
-        return { start: 150, length: 2100 }
       case 'water':
-        return { start: 1500 + fromSun * 1900 + (v - WATERLINE) * 1500 + random * 250, length: 900 }
+        // The sine gives the leading edge of the tide an uneven line.
+        return { start: 150 + u * 1700 + Math.sin(v * 60) * 110 + random * 160, length: 800, sway: 0 }
       case 'land':
-        return { start: 2500 + fromSun * 900 + random * 400, length: 1200 }
+        return { start: 1100 + u * 1700 + (WATERLINE - v) * 1500, length: 1100, sway: 0 }
+      case 'bridge':
+        return {
+          start: 1300 + u * 1500 + (WATERLINE - v) * 1000 + random * 350,
+          length: 1300,
+          sway: (random - 0.5) * 26,
+        }
+      case 'sun':
+        return { start: 3300, length: 1900, sway: 0 }
       case 'sky':
-        return { start: 5200, length: 900 }
-      case 'bridge': {
-        // Lowest dots first, with a few late drops.
-        const fromMiddle = Math.abs(dot.x / width - 0.45)
-        return { start: 2900 + (1 - v) * 1000 + random * random * 900 + fromMiddle * 350, length: 1250 }
-      }
+        return { start: 5100, length: 900, sway: 0 }
     }
   })
 
   return (i: number, clock: number, pose: Pose): void => {
     const { y, part } = dots[i]
-    const progress = clamp((clock - plans[i].start) / plans[i].length)
+    const { start, length, sway } = plans[i]
+    const progress = clamp((clock - start) / length)
+    pose.dx = 0
     pose.dy = 0
     pose.alpha = 1
     pose.scale = 1
@@ -60,8 +64,11 @@ export function planEntrance(dots: readonly Dot[], width: number, height: number
       pose.dy = (1 - easeInOut(progress)) * sunTravel
       if (y + pose.dy > WATERLINE * height) pose.alpha = 0
     } else if (part === 'bridge') {
-      pose.dy = -(1 - easeOut(progress)) * (y * 0.75 + height * 0.12)
-      pose.alpha = easeInOut(clamp(progress * 2.2))
+      const risen = easeOut(progress)
+      pose.dx = Math.sin(progress * Math.PI) * sway
+      pose.dy = (1 - risen) * (WATERLINE * height - y)
+      pose.alpha = easeInOut(clamp(progress * 3))
+      pose.scale = 0.45 + 0.55 * risen
     } else {
       pose.alpha = easeInOut(progress)
       pose.scale = 0.3 + 0.7 * pose.alpha

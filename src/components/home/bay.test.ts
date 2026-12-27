@@ -58,23 +58,24 @@ it('settles completely and reports it, so the frame loop can stop', () => {
 const poseAt = (clock: number) => {
   const plan = planEntrance(scene, 1440, 657)
   return scene.map((dot, i) => {
-    const pose = { dy: 0, alpha: 1, scale: 1 }
+    const pose = { dx: 0, dy: 0, alpha: 1, scale: 1 }
     plan(i, clock, pose)
     return { part: dot.part, ...pose }
   })
 }
 
-it('opens on the sun alone, then the water, then the bridge', () => {
+it('opens on the water, lifts the bridge out of it, and brings the sun up last', () => {
   const visible = (clock: number) =>
     new Set(poseAt(clock).filter((pose) => pose.alpha > 0.01).map((pose) => pose.part))
   expect(visible(0)).toEqual(new Set())
-  expect(visible(1400)).toEqual(new Set(['sun']))
-  expect(visible(2400)).toEqual(new Set(['sun', 'water']))
+  expect(visible(900)).toEqual(new Set(['water']))
+  expect(visible(3000)).toEqual(new Set(['water', 'land', 'bridge']))
   expect(visible(TEXT_AT_MS)).toEqual(new Set(['sun', 'water', 'land', 'bridge']))
 })
 
 it('ends the entrance with every dot in its place', () => {
   for (const pose of poseAt(ENTRANCE_MS)) {
+    expect(pose.dx).toBeCloseTo(0, 6)
     expect(pose.dy).toBeCloseTo(0, 6)
     expect(pose.alpha).toBeCloseTo(1, 6)
     expect(pose.scale).toBeCloseTo(1, 6)

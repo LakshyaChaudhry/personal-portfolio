@@ -33,7 +33,7 @@ export function mountBay(canvas: HTMLCanvasElement, options: Options): BayContro
   if (ctx === null) return null
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
-  const pose: Pose = { dy: 0, alpha: 1, scale: 1 }
+  const pose: Pose = { dx: 0, dy: 0, alpha: 1, scale: 1 }
   let dark = options.dark
   let width = 0
   let height = 0
@@ -59,14 +59,14 @@ export function mountBay(canvas: HTMLCanvasElement, options: Options): BayContro
       if (dot.color !== color) ctx.fillStyle = color = dot.color
       ctx.globalAlpha = dot.alpha * pose.alpha
       ctx.beginPath()
-      ctx.arc(dot.x + dx[i], dot.y + dy[i] + pose.dy, dot.size * pose.scale, 0, TAU)
+      ctx.arc(dot.x + dx[i] + pose.dx, dot.y + dy[i] + pose.dy, dot.size * pose.scale, 0, TAU)
       ctx.fill()
     }
   }
 
   const endEntrance = () => {
     entering = false
-    pose.dy = 0
+    pose.dx = pose.dy = 0
     pose.alpha = pose.scale = 1
   }
 
