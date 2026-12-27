@@ -21,6 +21,7 @@ it('exposes the catalog faces in research-then-date order', () => {
   ])
 
   expect(experienceRows.map((row) => row.id)).toEqual([
+    'exp-variance',
     'exp-purdue',
     'exp-0',
     'exp-mars',

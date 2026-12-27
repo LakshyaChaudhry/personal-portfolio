@@ -15,10 +15,10 @@ async function load(override: string) {
 
 const others = ['Purdue University', 'Cisco AI Defense', 'Cambridge AI Safety Hub', 'TrustCircle']
 
-it('leaves Variance out of a release until the start is confirmed', async () => {
-  expect(await load('')).toEqual({ varianceStarted: false, companies: others })
+it('leaves Variance out when switched off', async () => {
+  expect(await load('false')).toEqual({ varianceStarted: false, companies: others })
 })
 
-it('puts Variance first in Work once started', async () => {
-  expect(await load('true')).toEqual({ varianceStarted: true, companies: ['Variance', ...others] })
+it('puts Variance first in Work on a release', async () => {
+  expect(await load('')).toEqual({ varianceStarted: true, companies: ['Variance', ...others] })
 })

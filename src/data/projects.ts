@@ -7,13 +7,13 @@ import { varianceStarted } from '../content/role'
 const variance = {
   id: "exp-variance",
   title: "Variance",
-  role: "Machine Learning Intern",
-  period: "2027 – Present",
+  role: "Machine Learning Engineer",
+  period: "2027",
   tags: ["Machine Learning"],
   home: {
     title: "Variance",
-    role: "Machine learning intern",
-    period: "2027–present",
+    role: "Machine learning engineer",
+    period: "2027",
     href: "https://www.variance.com/",
   },
 } as const satisfies ExperienceDraft
@@ -53,7 +53,7 @@ const experience = [
     id: "exp-mars",
     title: "Cambridge AI Safety Hub",
     role: "AI Research Fellow, MARS 5.0",
-    period: "Jun 2026 – Present",
+    period: "2026",
     tags: [
       "AI Control",
       "AI Security",
@@ -68,7 +68,7 @@ const experience = [
   {
     id: "exp-1",
     title: "TrustCircle",
-    role: "AI/ML Research Intern",
+    role: "Machine Learning Intern",
     period: "May 2025 – Aug 2025",
     tags: [
       "OpenAI",

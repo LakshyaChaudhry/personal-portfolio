@@ -81,23 +81,19 @@ npm run preview
 
 ## 🎨 Customization
 
-### Switching the Variance role on
+### Switching the Variance role on or off
 
 One setting controls both the line under the name and the Variance row in Work: `VARIANCE_STARTED_ON_RELEASE` in `src/content/role.ts`.
 
 | | Under the name | Variance in Work |
 | --- | --- | --- |
-| `false` (current release) | AI at Purdue | hidden |
-| `true` | ML @ Variance | first row |
+| `true` (current release) | MLE @ Variance \| AI @ Purdue | first row |
+| `false` | AI at Purdue | hidden |
 
-After the start is confirmed, change it to `true` and release. Nothing else needs editing.
-
-To look at either version without changing the setting:
+To look at the other version without changing the setting:
 
 ```bash
-npm run dev                                 # after the start (.env.development)
-VITE_VARIANCE_STARTED=false npm run dev     # before the start
-VITE_VARIANCE_STARTED=true npm run build    # a production build after the start
+VITE_VARIANCE_STARTED=false npm run dev
 ```
 
 ### Updating research, projects and roles

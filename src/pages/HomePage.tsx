@@ -27,7 +27,13 @@ export default function HomePage() {
         <p className="role">
           {varianceStarted ? (
             <>
-              ML <i>@</i> <Link to="/work">Variance</Link>
+              <span>
+                MLE <i>@</i> <Link to="/work">Variance</Link>
+              </span>
+              <b aria-hidden="true">|</b>
+              <span>
+                AI <i>@</i> Purdue
+              </span>
             </>
           ) : (
             'AI at Purdue'
