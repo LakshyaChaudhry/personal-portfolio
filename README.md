@@ -1,10 +1,10 @@
 # Personal Portfolio
 
-The source for [laksh.us](https://laksh.us): a full-screen halftone Golden Gate, then one narrow reading column with research, work and posts.
+The source for [laksh.us](https://laksh.us): a full-screen halftone Golden Gate, with separate pages for research, work, posts and about.
 
 ## ✨ Features
 
-- **Halftone bay**: a canvas scene whose bridge rains in on load; its dots scatter near the pointer, settle, then stop using the CPU
+- **Halftone bay**: a canvas scene that arrives in order (sun, water, then a bridge that rains in); any input skips it. Its dots scatter near the pointer, settle, then stop using the CPU
 - **Day and night**: click the artwork or the footer control; the choice is remembered
 - **Accessible**: keyboard and touch support, reduced motion, and a static image when canvas is unavailable
 - **MDX posts** at `/blog`, projects and earlier roles at `/projects`
@@ -23,9 +23,9 @@ The source for [laksh.us](https://laksh.us): a full-screen halftone Golden Gate,
 
 ```
 src/
-├── pages/              # HomePage, ProjectsPage
+├── pages/              # One file per page
 ├── components/
-│   ├── home/           # Hero and the halftone bay (scene, motion, controller)
+│   ├── home/           # The halftone bay (scene, entrance, motion, controller)
 │   ├── site/           # Navigation, footer, scrolling, paper/code/writeup links
 │   └── blog/           # Post list and post pages
 ├── content/
@@ -34,7 +34,7 @@ src/
 │   └── blog/           # MDX posts
 ├── data/projects.ts    # Research, projects, roles and programs
 ├── domain/cards.ts     # Types and validation for that data
-├── lib/theme.ts        # Day and night preference
+├── lib/                # Day and night preference, entrance state
 └── styles/tide.css     # Colors, type and layout
 ```
 
@@ -100,7 +100,7 @@ VITE_VARIANCE_STARTED=true npm run build    # a production build after the start
 
 ### Updating research, projects and roles
 
-Edit `src/data/projects.ts`. An entry with a `home` block appears on the homepage in that shorter wording. Projects, and roles without one, appear on `/projects`.
+Edit `src/data/projects.ts`. An entry with a `home` block appears on `/research` or `/work` in that shorter wording. Projects, and roles without one, appear on `/projects`.
 
 ### Changing theme colors
 

@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest'
+import { ENTRANCE_MS, planEntrance, TEXT_AT_MS } from './bayEntrance'
 import { BayMotion } from './bayMotion'
 import { buildScene } from './bayScene'
 
@@ -54,27 +55,28 @@ it('settles completely and reports it, so the frame loop can stop', () => {
   expect(motion.dy.every((value) => value === 0)).toBe(true)
 })
 
-it('rains the bridge in from above, then leaves every dot in its place', () => {
-  const motion = new BayMotion(scene)
-  motion.startRain(657, 0)
-  scene.forEach((dot, i) => {
-    if (dot.bridge) expect(dot.y + motion.dy[i]).toBeLessThan(0)
-    else expect(motion.dy[i]).toBe(0)
+const poseAt = (clock: number) => {
+  const plan = planEntrance(scene, 1440, 657)
+  return scene.map((dot, i) => {
+    const pose = { dy: 0, alpha: 1, scale: 1 }
+    plan(i, clock, pose)
+    return { part: dot.part, ...pose }
   })
-  let elapsed = 1000 / 60
-  while (motion.step(1000 / 60)) elapsed += 1000 / 60
-  expect(elapsed).toBeGreaterThan(1200)
-  expect(elapsed).toBeLessThan(3500)
-  expect(motion.dy.every((value) => value === 0)).toBe(true)
+}
+
+it('opens on the sun alone, then the water, then the bridge', () => {
+  const visible = (clock: number) =>
+    new Set(poseAt(clock).filter((pose) => pose.alpha > 0.01).map((pose) => pose.part))
+  expect(visible(0)).toEqual(new Set())
+  expect(visible(1400)).toEqual(new Set(['sun']))
+  expect(visible(2400)).toEqual(new Set(['sun', 'water']))
+  expect(visible(TEXT_AT_MS)).toEqual(new Set(['sun', 'water', 'land', 'bridge']))
 })
 
-it('resumes the rain at the same point after a redraw', () => {
-  const running = new BayMotion(scene)
-  running.startRain(657, 0)
-  for (let i = 0; i < 50; i++) running.step(1000 / 60)
-  const redrawn = new BayMotion(scene)
-  redrawn.startRain(657, running.rainClock)
-  const airborne = scene.map((_, i) => i).filter((i) => redrawn.dy[i] < -20)
-  expect(airborne.length).toBeGreaterThan(100)
-  for (const i of airborne) expect(redrawn.dy[i]).toBeCloseTo(running.dy[i], 1)
+it('ends the entrance with every dot in its place', () => {
+  for (const pose of poseAt(ENTRANCE_MS)) {
+    expect(pose.dy).toBeCloseTo(0, 6)
+    expect(pose.alpha).toBeCloseTo(1, 6)
+    expect(pose.scale).toBeCloseTo(1, 6)
+  }
 })

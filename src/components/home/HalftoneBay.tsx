@@ -1,19 +1,29 @@
 import { useEffect, useRef, useState } from 'react'
+import { advanceEntrance, entrancePhase, useEntrancePhase } from '@/lib/entrance'
 import { toggleTheme, useIsDark } from '@/lib/theme'
 import { mountBay } from './bayController'
 import type { BayController } from './bayController'
 
+/** Long enough for the last staggered fade in tide.css. */
+const TEXT_FADE_MS = 2600
+
 export default function HalftoneBay() {
   const isDark = useIsDark()
+  const phase = useEntrancePhase()
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const bayRef = useRef<BayController | null>(null)
   const [hasCanvas, setHasCanvas] = useState(true)
 
   useEffect(() => {
     if (canvasRef.current === null) return
-    const bay = mountBay(canvasRef.current, document.documentElement.classList.contains('dark'))
+    const bay = mountBay(canvasRef.current, {
+      dark: document.documentElement.classList.contains('dark'),
+      enter: entrancePhase() === 'art',
+      onTextCue: () => advanceEntrance('text'),
+    })
     if (bay === null) {
       setHasCanvas(false)
+      advanceEntrance('done')
       return
     }
     bayRef.current = bay
@@ -27,11 +37,30 @@ export default function HalftoneBay() {
     bayRef.current?.setDark(isDark)
   }, [isDark])
 
+  // Any input skips the wait. Listening for click, not pointerdown, lets the
+  // artwork's own click handler see that the entrance was still running.
+  useEffect(() => {
+    if (phase === 'done') {
+      bayRef.current?.rush()
+      return
+    }
+    const skip = () => advanceEntrance('done')
+    const events = ['click', 'keydown', 'wheel', 'touchmove'] as const
+    events.forEach((name) => window.addEventListener(name, skip, { passive: true }))
+    const finish = phase === 'text' ? setTimeout(skip, TEXT_FADE_MS) : undefined
+    return () => {
+      clearTimeout(finish)
+      events.forEach((name) => window.removeEventListener(name, skip))
+    }
+  }, [phase])
+
   return (
     <button
       type="button"
       className="bay"
-      onClick={toggleTheme}
+      onClick={() => {
+        if (entrancePhase() === 'done') toggleTheme()
+      }}
       aria-pressed={isDark}
       aria-label="Golden Gate Bridge artwork: dark mode"
       title="Move across the bridge · Click for day or night"

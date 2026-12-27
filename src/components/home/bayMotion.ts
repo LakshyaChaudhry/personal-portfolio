@@ -19,20 +19,6 @@ const COS = (M_DD + M_VV) / (2 * DECAY)
 const THETA = Math.acos(COS)
 const SIN = Math.sin(THETA)
 
-// Rain: how long a dot takes to fall the full height, how much later the top of
-// the bridge starts than the bottom, and how scattered the drops are.
-const FALL_MS = 750
-const CLIMB_MS = 800
-const SCATTER_MS = 550
-/** Share of the landing speed handed to the spring, for a small bounce. */
-const BOUNCE = 0.14
-
-/** 0 to 1, fixed by position, so a redraw mid-rain keeps every drop in place. */
-function scatter(x: number, y: number): number {
-  const value = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453
-  return value - Math.floor(value)
-}
-
 const MAX_SPEED = 22
 const REST = 0.3
 
@@ -45,12 +31,6 @@ export class BayMotion {
   readonly dy: Float32Array
   private readonly vx: Float32Array
   private readonly vy: Float32Array
-  /** 1 while a dot has yet to land. */
-  private readonly falling: Uint8Array
-  private readonly delay: Float32Array
-  private gravity = 0
-  /** Milliseconds since the rain began. */
-  rainClock = 0
 
   constructor(dots: readonly Dot[]) {
     this.dots = dots
@@ -58,37 +38,12 @@ export class BayMotion {
     this.dy = new Float32Array(dots.length)
     this.vx = new Float32Array(dots.length)
     this.vy = new Float32Array(dots.length)
-    this.falling = new Uint8Array(dots.length)
-    this.delay = new Float32Array(dots.length)
-  }
-
-  /** Lifts the bridge above the canvas so it rains in, `clock` ms into the fall. */
-  startRain(height: number, clock: number): void {
-    this.gravity = (2 * height) / FALL_MS ** 2
-    this.rainClock = clock
-    for (let i = 0; i < this.dots.length; i++) {
-      const { x, y, bridge } = this.dots[i]
-      if (!bridge) continue
-      this.delay[i] = (1 - y / height) * CLIMB_MS + scatter(x, y) * SCATTER_MS
-      const offset = this.fallOffset(i)
-      if (offset >= 0) continue
-      this.falling[i] = 1
-      this.dy[i] = offset
-    }
-  }
-
-  /** Where a dropped dot is relative to its place: negative in the air, 0 or more once landed. */
-  private fallOffset(i: number): number {
-    const { y, size } = this.dots[i]
-    const time = Math.max(0, this.rainClock - this.delay[i])
-    return (this.gravity * time * time) / 2 - y - size
   }
 
   /** Pushes the dots near a point away from it. Dots outside `radius` are untouched. */
   push(x: number, y: number, radius: number): void {
-    const { dots, vx, vy, falling } = this
+    const { dots, vx, vy } = this
     for (let i = 0; i < dots.length; i++) {
-      if (falling[i] === 1) continue
       const dot = dots[i]
       const offsetX = dot.x - x
       const offsetY = dot.y - y
@@ -103,8 +58,7 @@ export class BayMotion {
 
   /** Advances the springs by `elapsed` milliseconds. Returns false once everything is at rest. */
   step(elapsed: number): boolean {
-    const { dx, dy, vx, vy, falling } = this
-    this.rainClock += elapsed
+    const { dx, dy, vx, vy } = this
     const s = elapsed / FRAME_MS
     const scale = DECAY ** s
     const b = (scale * Math.sin(s * THETA)) / SIN
@@ -116,18 +70,6 @@ export class BayMotion {
 
     let moving = false
     for (let i = 0; i < dx.length; i++) {
-      if (falling[i] === 1) {
-        moving = true
-        const offset = this.fallOffset(i)
-        if (offset < 0) {
-          dy[i] = offset
-        } else {
-          falling[i] = 0
-          dy[i] = 0
-          vy[i] = this.gravity * (this.rainClock - this.delay[i]) * FRAME_MS * BOUNCE
-        }
-        continue
-      }
       const x = dx[i]
       const y = dy[i]
       const speedX = vx[i]

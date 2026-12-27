@@ -1,24 +1,31 @@
 import type { ReactNode } from 'react'
-import { useLocation } from 'react-router-dom'
+import { matchPath, useLocation } from 'react-router-dom'
+import { useEntrancePhase } from '@/lib/entrance'
+import HalftoneBay from './home/HalftoneBay'
 import SiteFooter from './site/SiteFooter'
 import SiteNav from './site/SiteNav'
 
 export default function Layout({ children }: { children: ReactNode }) {
-  const isHome = useLocation().pathname === '/'
+  const { pathname } = useLocation()
+  const phase = useEntrancePhase()
+  // The full scene on the homepage, a band of deck and water on the other
+  // pages, and no artwork beside a post. One instance, so it can glide between.
+  const view = pathname === '/' ? 'home' : matchPath('/blog/:slug', pathname) ? 'reading' : 'page'
 
   return (
-    <div id="top">
-      {isHome ? (
+    <div id="top" className={`view-${view}`} data-entrance={phase}>
+      <SiteNav />
+      {view !== 'reading' && <HalftoneBay />}
+      {view === 'home' ? (
         children
       ) : (
         <>
-          <header className="page-header">
-            <SiteNav />
-          </header>
-          <main className="column page">{children}</main>
+          <main className="column page" key={pathname}>
+            {children}
+          </main>
+          <SiteFooter />
         </>
       )}
-      <SiteFooter />
     </div>
   )
 }

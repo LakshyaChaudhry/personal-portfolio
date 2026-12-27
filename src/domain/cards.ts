@@ -23,7 +23,7 @@ type CardBase = {
   readonly status?: VenueStatus
   readonly paper?: PaperHref
   readonly code?: `https://${string}`
-  /** Shorter wording for the homepage. Cards without it are not listed there. */
+  /** Shorter wording for /research. Cards without it are not listed there. */
   readonly home?: HomeResearch
 }
 
@@ -56,7 +56,7 @@ export type ExperienceDraft = {
   readonly role: string
   readonly period: string
   readonly tags: readonly [string, ...string[]]
-  /** Shorter wording for the homepage. Rows without it appear under earlier roles. */
+  /** Shorter wording for /work. Rows without it appear under earlier roles on /projects. */
   readonly home?: HomeExperience
 }
 

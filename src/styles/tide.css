@@ -7,6 +7,20 @@
   --hot: #b04224;
   --serif: "Times New Roman", Times, serif;
   --heading: Georgia, "Times New Roman", serif;
+
+  /* The artwork is always drawn at its homepage size. Other pages show a band
+     of it, anchored to the water. */
+  --screen: 100vh;
+  --bay-top: 0px;
+  --bay-height: calc(max(525px, var(--screen)) * 0.73);
+  --band-top: 76px;
+  --band-height: min(210px, 24vh);
+}
+
+@supports (height: 1svh) {
+  :root {
+    --screen: 100svh;
+  }
 }
 
 :root.dark {
@@ -54,7 +68,7 @@ body {
 .site-nav {
   position: absolute;
   z-index: 2;
-  top: 4.7%;
+  top: clamp(24px, calc(var(--screen) * 0.047), 44px);
   right: 4vw;
   display: flex;
   align-items: center;
@@ -63,32 +77,39 @@ body {
   letter-spacing: -0.025em;
 }
 
-.page-header {
-  position: relative;
-  height: 110px;
+.site-nav a[aria-current] {
+  color: var(--hot);
 }
 
-.page-header .site-nav {
-  top: 42px;
-}
-
-/* Landing screen */
-.hero {
+/* Artwork */
+#top {
   position: relative;
   isolation: isolate;
-  height: 100vh;
-  height: 100svh;
-  min-height: 525px;
+}
+
+.view-home {
+  height: max(525px, var(--screen));
+  overflow: hidden;
 }
 
 .bay {
   position: absolute;
-  top: 0;
+  top: var(--bay-top);
   left: 0;
   width: 100%;
-  height: 73%;
+  height: var(--bay-height);
+  overflow: hidden;
   cursor: crosshair;
   touch-action: pan-y;
+  transition:
+    top 0.9s cubic-bezier(0.5, 0, 0.15, 1),
+    height 0.9s cubic-bezier(0.5, 0, 0.15, 1);
+}
+
+.view-page .bay {
+  top: var(--band-top);
+  height: var(--band-height);
+  mask-image: linear-gradient(transparent, #000 60%);
 }
 
 #top .bay:focus-visible {
@@ -97,9 +118,13 @@ body {
 
 .bay canvas,
 .bay img {
+  position: absolute;
+  bottom: 0;
+  left: 0;
   display: block;
   width: 100%;
-  height: 100%;
+  max-width: none;
+  height: var(--bay-height);
   touch-action: pan-y;
 }
 
@@ -107,6 +132,68 @@ body {
   object-fit: cover;
 }
 
+/* Arrival: the artwork plays alone, then the name, navigation and links. */
+.site-nav a,
+.identity > * {
+  transition: opacity 0.4s;
+}
+
+[data-entrance="art"] :is(.site-nav a, .identity > *) {
+  opacity: 0;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+[data-entrance="text"] :is(.site-nav a, .identity > *) {
+  animation: appear 1.1s ease var(--wait, 0s) backwards;
+}
+
+.role {
+  --wait: 0.35s;
+}
+
+.site-nav a {
+  --wait: 0.75s;
+}
+
+.site-nav a:nth-child(2) {
+  --wait: 0.86s;
+}
+
+.site-nav a:nth-child(3) {
+  --wait: 0.97s;
+}
+
+.site-nav a:nth-child(4) {
+  --wait: 1.08s;
+}
+
+.site-nav a:nth-child(5) {
+  --wait: 1.19s;
+}
+
+.social {
+  --wait: 1.4s;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .column.page,
+  .identity.returning {
+    animation: appear 0.5s ease 0.15s backwards;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bay {
+    transition: none;
+  }
+}
+
+/* Landing screen */
 .identity {
   position: absolute;
   bottom: 4%;
@@ -132,27 +219,9 @@ body {
 
 .social {
   display: flex;
-  gap: 0.76em;
-  font-size: clamp(17px, 1.5vw, 27px);
+  gap: 1.1em;
+  font-size: clamp(17px, 1.35vw, 24px);
   letter-spacing: -0.025em;
-}
-
-.next {
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  padding: 12px 20px;
-  transform: translateX(-50%);
-}
-
-.next::before {
-  content: "";
-  display: block;
-  width: 34px;
-  height: 5px;
-  border-radius: 10px;
-  background: currentColor;
-  opacity: 0.45;
 }
 
 /* Reading column */
@@ -163,14 +232,15 @@ body {
 }
 
 .column {
-  padding: 70px 0 52px;
+  padding: calc(var(--band-top) + var(--band-height) + 40px) 0 52px;
 }
 
-.column.page {
-  padding-top: 34px;
+.view-reading .column {
+  padding-top: 144px;
 }
 
 .column .bio {
+  margin-top: 28px;
   color: var(--ink);
   font: clamp(23px, 2vw, 30px) / 1.35 var(--heading);
   letter-spacing: -0.028em;
@@ -182,8 +252,15 @@ body {
   letter-spacing: -0.045em;
 }
 
-.column section {
+.column h1 + section {
+  margin-top: 20px;
+}
+
+.column section + section {
   margin-top: 43px;
+}
+
+.column section {
   scroll-margin-top: 24px;
 }
 
@@ -207,7 +284,6 @@ body {
   border-bottom: 1px solid var(--rule);
 }
 
-.column section > article h3,
 .entry-title {
   margin-bottom: 3px;
   font-size: 17px;
@@ -331,9 +407,9 @@ body {
 
 /* Portrait screens */
 @media (max-aspect-ratio: 1/1) {
-  .bay {
-    top: 10%;
-    height: 57%;
+  :root {
+    --bay-top: calc(max(525px, var(--screen)) * 0.1);
+    --bay-height: calc(max(525px, var(--screen)) * 0.57);
   }
 
   .identity {
@@ -363,9 +439,11 @@ body {
     font-size: clamp(15px, 4.4vw, 21px);
   }
 
-  .bay {
-    top: 16%;
-    height: 49%;
+  :root {
+    --bay-top: calc(max(525px, var(--screen)) * 0.16);
+    --bay-height: calc(max(525px, var(--screen)) * 0.49);
+    --band-top: 64px;
+    --band-height: 128px;
   }
 
   .identity {
@@ -383,10 +461,6 @@ body {
 
   .social {
     font-size: 19px;
-  }
-
-  .column section {
-    margin-top: 34px;
   }
 
   .column section > p {
