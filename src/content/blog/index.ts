@@ -12,6 +12,8 @@ export interface BlogPostMeta {
   title: string
   date: string
   description: string
+  /** The picture in link previews. Made by scripts/share-images.mjs. */
+  image?: string
   tags?: string[]
   published?: boolean
 }
