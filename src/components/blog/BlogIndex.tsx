@@ -1,19 +1,37 @@
+import { Link } from 'react-router-dom'
+import { pelicans } from '@/components/art/pelicans'
+import LandmarkPage from '@/components/site/LandmarkPage'
 import { getAllPosts } from '@/content/blog'
-import BlogCard from './BlogCard'
+
+const month = new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', timeZone: 'UTC' })
+
+/** "Main title: the rest" and "Question? The rest" become a title and a quieter second line. */
+function splitTitle(title: string): [string, string?] {
+  const [, first, mark, rest] = /^(.+?)([?:]) (.+)$/.exec(title) ?? []
+  return first === undefined ? [title] : [mark === '?' ? `${first}?` : first, rest]
+}
 
 export default function BlogIndex() {
-  const posts = getAllPosts()
-
   return (
-    <>
-      <h1>Posts</h1>
-      <p className="post-lede">Thoughts on AI, software engineering, and more.</p>
-      <section aria-label="Posts">
-        {posts.map((post) => (
-          <BlogCard key={post.slug} post={post} />
-        ))}
-        {posts.length === 0 && <p>No posts yet. Check back soon.</p>}
-      </section>
-    </>
+    <LandmarkPage name="posts" title="Posts" scene={pelicans}>
+      <ul>
+        {getAllPosts().map((post) => {
+          const [title, rest] = splitTitle(post.title)
+          return (
+            <li key={post.slug} data-entry>
+              <time dateTime={post.date}>{month.format(new Date(post.date))}</time>
+              <div>
+                <h2>
+                  <Link to={`/blog/${post.slug}`} aria-label={post.title}>
+                    {title}
+                  </Link>
+                </h2>
+                {rest && <p>{rest}</p>}
+              </div>
+            </li>
+          )
+        })}
+      </ul>
+    </LandmarkPage>
   )
 }

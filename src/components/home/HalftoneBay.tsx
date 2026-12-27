@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { fadeOut } from '@/components/art/fadeOut'
 import { advanceEntrance, entrancePhase, useEntrancePhase } from '@/lib/entrance'
 import { toggleTheme, useIsDark } from '@/lib/theme'
 import { mountBay } from './bayController'
@@ -14,9 +15,11 @@ export default function HalftoneBay() {
   const bayRef = useRef<BayController | null>(null)
   const [hasCanvas, setHasCanvas] = useState(true)
 
-  useEffect(() => {
-    if (canvasRef.current === null) return
-    const bay = mountBay(canvasRef.current, {
+  // A layout effect, so the canvas is still on the page when it is copied on the way out.
+  useLayoutEffect(() => {
+    const canvas = canvasRef.current
+    if (canvas === null) return
+    const bay = mountBay(canvas, {
       dark: document.documentElement.classList.contains('dark'),
       enter: entrancePhase() === 'art',
       onTextCue: () => advanceEntrance('text'),
@@ -28,6 +31,7 @@ export default function HalftoneBay() {
     }
     bayRef.current = bay
     return () => {
+      fadeOut(canvas)
       bay.destroy()
       bayRef.current = null
     }

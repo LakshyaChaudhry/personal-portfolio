@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
+import HalftoneBay from '@/components/home/HalftoneBay'
 import { profile } from '@/content/profile'
 import { varianceStarted } from '@/content/role'
 import { entrancePhase } from '@/lib/entrance'
@@ -19,23 +20,26 @@ export default function HomePage() {
   if (moved !== undefined) return <Navigate to={moved} replace />
 
   return (
-    <main className={returning ? 'identity returning' : 'identity'}>
-      <h1>{profile.name}</h1>
-      <p className="role">
-        {varianceStarted ? (
-          <>
-            ML <i>@</i> <Link to="/work">Variance</Link>
-          </>
-        ) : (
-          'AI at Purdue'
-        )}
-      </p>
-      <div className="social">
-        <a href={profile.email}>Email</a>
-        <a href={profile.linkedin}>LinkedIn</a>
-        <a href={profile.github}>GitHub</a>
-        <a href={profile.x}>X</a>
-      </div>
-    </main>
+    <div className={returning ? 'home returning' : 'home'}>
+      <HalftoneBay />
+      <main className="identity">
+        <h1>{profile.name}</h1>
+        <p className="role">
+          {varianceStarted ? (
+            <>
+              ML <i>@</i> <Link to="/work">Variance</Link>
+            </>
+          ) : (
+            'AI at Purdue'
+          )}
+        </p>
+        <div className="social">
+          <a href={profile.email}>Email</a>
+          <a href={profile.linkedin}>LinkedIn</a>
+          <a href={profile.github}>GitHub</a>
+          <a href={profile.x}>X</a>
+        </div>
+      </main>
+    </div>
   )
 }

@@ -1,9 +1,8 @@
 import { Link, useLocation } from 'react-router-dom'
-import { toggleTheme, useIsDark } from '@/lib/theme'
 import { profile } from '@/content/profile'
+import ThemeToggle from './ThemeToggle'
 
 export default function SiteFooter() {
-  const isDark = useIsDark()
   const { pathname } = useLocation()
 
   return (
@@ -13,7 +12,7 @@ export default function SiteFooter() {
       <a href={profile.linkedin}>LinkedIn</a>
       <a href={profile.x}>X</a>
       <Link to={{ pathname, hash: '#top' }}>Top</Link>
-      <button type="button" className="theme-toggle" onClick={toggleTheme} aria-label="Dark mode" aria-pressed={isDark} />
+      <ThemeToggle />
     </footer>
   )
 }

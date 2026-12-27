@@ -1,3 +1,5 @@
+import { day, night } from '@/components/art/palette'
+
 /**
  * Draws nothing itself: turns a canvas size and theme into the list of dots
  * that make up the halftone Golden Gate. Same size and theme, same dots.
@@ -15,31 +17,6 @@ export type Dot = {
 }
 
 export type Part = 'sun' | 'sky' | 'land' | 'water' | 'bridge'
-
-type Palette = Record<
-  'ink' | 'red' | 'rust' | 'sea' | 'mist' | 'sun' | 'sunLow',
-  string
->
-
-const day: Palette = {
-  ink: '#1c282d',
-  red: '#af412d',
-  rust: '#682d29',
-  sea: '#345461',
-  mist: '#819d9e',
-  sun: '#ed7746',
-  sunLow: '#e75d34',
-}
-
-const night: Palette = {
-  ink: '#fff1cd',
-  red: '#ff9568',
-  rust: '#f8c290',
-  sea: '#92b6d5',
-  mist: '#7198b7',
-  sun: '#ffdda0',
-  sunLow: '#ffbc80',
-}
 
 const { abs, cos, exp, hypot, max, min, sin } = Math
 
