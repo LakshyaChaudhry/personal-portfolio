@@ -41,8 +41,11 @@
   --heading: Georgia, "Times New Roman", serif;
 
   --screen: 100vh;
+  /* The least height the landing and the picture pages need to fit. */
+  --home: max(525px, var(--screen));
+  --page: max(600px, var(--screen));
   --bay-top: 0px;
-  --bay-height: calc(max(525px, var(--screen)) * 0.73);
+  --bay-height: calc(var(--home) * 0.73);
 }
 
 @supports (height: 1svh) {
@@ -132,7 +135,7 @@ body {
 
 .home {
   position: relative;
-  height: max(525px, var(--screen));
+  height: var(--home);
   overflow: hidden;
 }
 
@@ -225,7 +228,7 @@ body {
 /* Picture pages: one halftone picture and one short list */
 .landmark {
   position: relative;
-  min-height: max(600px, var(--screen));
+  min-height: var(--page);
   overflow-x: clip;
   font: 19px/1.4 var(--serif);
 }
@@ -256,7 +259,7 @@ body {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  min-height: max(600px, var(--screen));
+  min-height: var(--page);
   padding: 116px 4vw 84px;
 }
 
@@ -318,8 +321,8 @@ body {
 .work li {
   position: absolute;
   top: calc(var(--middle) + clamp(48px, 6.6vh, 64px));
-  left: calc(50% - 11.5vw);
-  width: 23vw;
+  left: calc(50% - 13.5vw);
+  width: 27vw;
   --away: calc(var(--place, 0) - var(--stop));
   text-align: center;
   /* Only the neighbors show. Stops further off fade out before the edge cuts them. */
@@ -366,7 +369,7 @@ body {
   left: 50%;
   display: grid;
   grid-template-columns: repeat(var(--stops), 1fr);
-  width: min(540px, 60vw);
+  width: min(540px, 31vw);
   transform: translateX(-50%);
   animation: appear 0.9s ease 0.5s backwards;
 }
@@ -491,10 +494,11 @@ body {
   }
 }
 
-@media (max-width: 760px) {
+/* The picture above the text. The same query as in mountArt.ts. */
+@media (max-width: 760px) and (max-aspect-ratio: 1/1) {
   .landmark-body {
     justify-content: flex-start;
-    padding: 44vh 5vw 84px;
+    padding: calc(var(--page) * 0.44) 5vw 84px;
   }
 
   .research .landmark-body {
@@ -534,7 +538,7 @@ body {
 
   .about .landmark-body {
     min-height: 0;
-    padding: 46vh 5vw 64px;
+    padding: calc(var(--page) * 0.46) 5vw 64px;
   }
 
   .about .landmark-body p {
@@ -572,6 +576,16 @@ body {
 .role i {
   font-size: 0.84em;
   font-style: normal;
+}
+
+.role span {
+  white-space: nowrap;
+}
+
+.role b {
+  margin: 0 0.45em;
+  font-weight: normal;
+  opacity: 0.35;
 }
 
 .social {
@@ -773,8 +787,8 @@ body {
 /* Portrait screens */
 @media (max-aspect-ratio: 1/1) {
   :root {
-    --bay-top: calc(max(525px, var(--screen)) * 0.1);
-    --bay-height: calc(max(525px, var(--screen)) * 0.57);
+    --bay-top: calc(var(--home) * 0.1);
+    --bay-height: calc(var(--home) * 0.57);
   }
 
   .identity {
@@ -805,8 +819,8 @@ body {
   }
 
   :root {
-    --bay-top: calc(max(525px, var(--screen)) * 0.16);
-    --bay-height: calc(max(525px, var(--screen)) * 0.49);
+    --bay-top: calc(var(--home) * 0.16);
+    --bay-height: calc(var(--home) * 0.49);
   }
 
   .identity {
@@ -819,7 +833,7 @@ body {
   }
 
   .role {
-    font-size: 7vw;
+    font-size: 6.2vw;
   }
 
   .social {
@@ -853,5 +867,99 @@ body {
   .site-footer {
     gap: 12px;
     padding: 22px 0;
+  }
+}
+
+/* Phones held sideways. The same query as in mountArt.ts. */
+@media (max-height: 500px) and (min-aspect-ratio: 1/1) {
+  :root {
+    --home: max(300px, var(--screen));
+    --page: max(300px, var(--screen));
+    --bay-top: 0px;
+    --bay-height: calc(var(--home) * 0.74);
+  }
+
+  .site-nav {
+    top: 16px;
+    right: 4vw;
+    left: auto;
+    justify-content: flex-end;
+    gap: clamp(16px, 2.4vw, 24px);
+    font-size: 17px;
+  }
+
+  .identity {
+    right: 4vw;
+    bottom: 4%;
+    left: 4vw;
+  }
+
+  .identity h1 {
+    font-size: 9.3svh;
+  }
+
+  .role {
+    margin: 2px 0 0;
+    font-size: 5.6svh;
+  }
+
+  .social {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    font-size: 17px;
+  }
+
+  /* The picture stays while the text beside it scrolls. */
+  .page-art {
+    position: sticky;
+    margin-bottom: calc(var(--page) * -1);
+  }
+
+  .landmark-body {
+    padding-block: 64px 32px;
+  }
+
+  .landmark h2,
+  .work li h2 {
+    font-size: 18px;
+  }
+
+  .landmark :is(p, time, .links) {
+    font-size: 15px;
+  }
+
+  .about .landmark-body p {
+    font-size: 16px;
+  }
+
+  .work li {
+    top: calc(var(--short-middle) + 28px);
+  }
+
+  .work li p {
+    margin-top: 0;
+    line-height: 1.25;
+  }
+
+  .work li:not([data-here]) .note {
+    display: none;
+  }
+
+  .posts li {
+    grid-template-columns: 5.2em 1fr;
+    max-width: 52vw;
+  }
+
+  .route {
+    bottom: 14px;
+  }
+
+  .route button {
+    height: 24px;
+  }
+
+  .column {
+    padding-top: 84px;
   }
 }

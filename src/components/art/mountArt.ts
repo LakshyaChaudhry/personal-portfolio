@@ -3,8 +3,10 @@ import { Push, TAU } from './halftone'
 import type { Box, Pen, Scene, SceneFactory, Stage } from './halftone'
 import { blendPalettes, day, night } from './palette'
 
-const PHONE_WIDTH = 760
-const MIN_SCREEN = 600
+/** The picture above the text, instead of beside it. The same query as in tide.css. */
+const STACKED = '(max-width: 760px) and (max-aspect-ratio: 1/1)'
+/** A phone held sideways: the picture fills the window and the text scrolls past it. Also in tide.css. */
+export const SHORT = '(max-height: 500px) and (min-aspect-ratio: 1/1)'
 const MAX_PIXEL_RATIO = 2
 /** A stalled frame does not make the picture jump ahead. */
 const MAX_STEP_MS = 60
@@ -30,6 +32,7 @@ export function mountArt(canvas: HTMLCanvasElement, create: SceneFactory, option
   let faded = THEME_FADE_MS
   let width = 0
   let height = 0
+  let pageHeight = 0
   let scene: Scene | null = null
   let stage: Stage | null = null
   let active = -1
@@ -126,10 +129,13 @@ export function mountArt(canvas: HTMLCanvasElement, create: SceneFactory, option
   }
 
   const build = () => {
-    const screen = Math.max(MIN_SCREEN, window.innerHeight)
-    const phone = page.clientWidth <= PHONE_WIDTH
+    // The page is at least one screen high. Unlike window.innerHeight, that
+    // stays the same while a phone's toolbars slide away.
+    const screen = parseFloat(getComputedStyle(page).minHeight) || window.innerHeight
+    const phone = window.matchMedia(STACKED).matches
     width = page.clientWidth
-    height = page.clientHeight
+    pageHeight = page.clientHeight
+    height = window.matchMedia(SHORT).matches ? screen : pageHeight
     if (width === 0 || height === 0) return
     const ratio = Math.min(MAX_PIXEL_RATIO, window.devicePixelRatio || 1)
     canvas.style.width = `${width}px`
@@ -189,7 +195,7 @@ export function mountArt(canvas: HTMLCanvasElement, create: SceneFactory, option
   page.addEventListener('click', onClick)
   reducedMotion.addEventListener('change', start)
   const observer = new ResizeObserver(() => {
-    if (page.clientWidth !== width || page.clientHeight !== height) build()
+    if (page.clientWidth !== width || page.clientHeight !== pageHeight) build()
   })
   observer.observe(page)
   build()

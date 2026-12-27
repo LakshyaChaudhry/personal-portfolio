@@ -24,7 +24,7 @@ export type Box = { x: number; y: number; width: number; height: number }
 export type Stage = {
   readonly width: number
   readonly height: number
-  /** Height of the visible window, even when the page is taller. */
+  /** Height of one screen, even when the page is taller. */
   readonly screen: number
   readonly phone: boolean
   /** Changes in place while day turns to night, so read a color when drawing with it. */

@@ -59,6 +59,8 @@ function pelican(ctx: CanvasRenderingContext2D, c: Palette, x: number, y: number
 /** Posts: brown pelicans fly in together, then glide beside the list, beating their wings now and then. */
 export const pelicans: SceneFactory = ({ width, height, screen, phone, palette }) => {
   const scale = phone ? width * 0.0026 : Math.min(width * 0.00125, 1.9)
+  // On a phone the sky above the list is clear. Elsewhere the list fills the left, so they climb in beside it.
+  const from = phone ? { left: 0.75, below: 0.3 } : { left: 0.07, below: 0.95 }
   const picture = halftone(
     { x: 0, y: 0, width, height: phone ? screen * 0.42 : height },
     phone ? 3 : 4.2,
@@ -68,8 +70,8 @@ export const pelicans: SceneFactory = ({ width, height, screen, phone, palette }
         const time = t * 0.001 + i * 1.7
         const effort = Math.max(easeInOut((Math.sin(time * 0.5 - i * 0.4) + 0.5) * 1.4), 1 - arrived)
         const beat = (lag: number) => Math.sin(time * 4.4 - lag) * effort * 0.85 + 0.55 - effort * 0.3
-        const x = bird.x * width - (1 - arrived) * width * 0.75 + Math.sin(time * 0.5) * 9
-        const y = bird.y * screen + (1 - arrived) * screen * 0.3 + Math.sin(time * 0.8) * 8
+        const x = bird.x * width - (1 - arrived) * width * from.left + Math.sin(time * 0.5) * 9
+        const y = bird.y * screen + (1 - arrived) * screen * from.below + Math.sin(time * 0.8) * 8
         pelican(ctx, palette, x, y, scale * bird.size, beat(0), beat(0.9))
       })
     },

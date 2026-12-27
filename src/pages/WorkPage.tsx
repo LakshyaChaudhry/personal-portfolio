@@ -13,6 +13,7 @@ const last = stops.length - 1
 
 const layout = {
   '--middle': `${STREET.middle * 100}%`,
+  '--short-middle': `${STREET.shortMiddle * 100}%`,
   '--gap': `${STREET.gap * 100}vw`,
   '--rise': `${STREET.gap * STREET.slope * 100}vw`,
   '--stops': stops.length,
@@ -24,12 +25,14 @@ const prefersStill = () => window.matchMedia('(prefers-reduced-motion: reduce)')
 /** A pause this long means a new swipe. A long swipe moves on once per `SWIPE_MS`. */
 const SWIPE_PAUSE_MS = 150
 const SWIPE_MS = 900
+const SWIPE_PX = 40
 
 /** The climb plays the first time Work is opened, once per page load. */
 let climbed = false
 
 export default function WorkPage() {
   const listRef = useRef<HTMLOListElement>(null)
+  const routeRef = useRef<HTMLElement>(null)
   // Coming back from the projects page, the car is still at that stop.
   const back = useLocation().state?.from === 'projects'
   const [{ ride, rider, scene }] = useState(() => {
@@ -111,11 +114,25 @@ export default function WorkPage() {
       movedAt = event.timeStamp
       goTo(ride.stop + Math.sign(push))
     }
+    // Sideways swipes, for tablets. Where the roles are a plain list there is nothing to swipe.
+    let touch: Touch | null = null
+    const onTouchStart = (event: TouchEvent) => {
+      touch = event.touches.length === 1 ? event.touches[0] : null
+    }
+    const onTouchEnd = (event: TouchEvent) => {
+      if (touch === null || routeRef.current?.offsetParent === null) return
+      const [x, y] = [event.changedTouches[0].clientX - touch.clientX, event.changedTouches[0].clientY - touch.clientY]
+      if (Math.abs(x) > SWIPE_PX && Math.abs(x) > Math.abs(y) * 1.5) goTo(ride.stop + Math.sign(x))
+    }
+    window.addEventListener('touchstart', onTouchStart, { passive: true })
+    window.addEventListener('touchend', onTouchEnd, { passive: true })
     window.addEventListener('click', skip)
     window.addEventListener('touchmove', skip, { passive: true })
     window.addEventListener('keydown', onKey)
     window.addEventListener('wheel', onWheel, { passive: true })
     return () => {
+      window.removeEventListener('touchstart', onTouchStart)
+      window.removeEventListener('touchend', onTouchEnd)
       window.removeEventListener('click', skip)
       window.removeEventListener('touchmove', skip)
       window.removeEventListener('keydown', onKey)
@@ -138,7 +155,7 @@ export default function WorkPage() {
               )}
             </h2>
             <p>{role.role}</p>
-            {role.note && <p>{role.note}</p>}
+            {role.note && <p className="note">{role.note}</p>}
             <p>
               <time>{role.period}</time>
             </p>
@@ -151,7 +168,7 @@ export default function WorkPage() {
         </li>
       </ol>
       {/* Every stop at a glance, oldest on the left like the street. */}
-      <nav className="route" aria-label="Stops" style={{ ...layout, '--stop': stop } as CSSProperties}>
+      <nav ref={routeRef} className="route" aria-label="Stops" style={{ ...layout, '--stop': stop } as CSSProperties}>
         {stops.map((_, i) => {
           const index = last - i
           return (

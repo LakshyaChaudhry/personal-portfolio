@@ -35,6 +35,7 @@ export const lighthouse: SceneFactory = (stage) => {
   let angle = 0.1
   let lines: Box[] = []
   let linesAt = -Infinity
+  let scrolledTo = 0
 
   const half = (v: number) => (8.6 - 3.7 * v) * k
   const level = (v: number) => base - 9 * k - v * tall * 0.69
@@ -104,9 +105,10 @@ export const lighthouse: SceneFactory = (stage) => {
   return {
     draw(t, pen) {
       // Text can move while fonts and layout settle, so look again now and then.
-      if (t - linesAt > 1000 || t < linesAt) {
+      if (t - linesAt > 1000 || t < linesAt || window.scrollY !== scrolledTo) {
         lines = stage.textLines()
         linesAt = t
+        scrolledTo = window.scrollY
       }
       const target = stage.active >= 0 ? stage.entry(stage.active) : null
       const aim = target

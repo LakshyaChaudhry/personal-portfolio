@@ -1,10 +1,11 @@
 import { circle, clamp, easeInOut, easeOut, halftone, linear, polygon, random } from './halftone'
 import type { SceneFactory } from './halftone'
 import type { Palette } from './palette'
+import { SHORT } from './mountArt'
 import { withAlpha } from './palette'
 
 /** Shares of the page: where the street crosses the middle, how far apart stops are, and how steep it is. The page hangs the roles from these. */
-export const STREET = { middle: 0.58, gap: 0.3, slope: 0.19 } as const
+export const STREET = { middle: 0.58, shortMiddle: 0.5, gap: 0.3, slope: 0.19 } as const
 
 type Ctx = CanvasRenderingContext2D
 
@@ -81,11 +82,14 @@ export const cableCar =
   (stage) => {
     const { width, height, screen, phone, palette: c } = stage
     const area = phone ? screen * 0.41 : height
-    const size = phone ? width * 0.0036 : clamp(Math.min(width / 1440, height / 800), 0.7, 1.3) * 2.5
+    const short = window.matchMedia(SHORT).matches
+    const size = phone ? width * 0.0036 : clamp(Math.min(width / 1440, height / 800), short ? 0.36 : 0.7, 1.3) * 2.5
     const gap = phone ? width * 0.7 : width * STREET.gap
     const house = phone ? width * 0.19 : gap / 3.4
     const middle = width / 2
-    const base = phone ? area * 0.86 : height * STREET.middle
+    const base = phone ? area * 0.86 : height * (short ? STREET.shortMiddle : STREET.middle)
+    /** The rooftops fade out before they reach the nav. */
+    const navEnds = short ? 40 : clamp(screen * 0.047, 24, 44) + 28
     const thick = phone ? 5 : 8
     const street = (x: number) => base - (x - middle) * STREET.slope
     rider.redraw = stage.redraw
@@ -110,6 +114,8 @@ export const cableCar =
         }
         const sway = Math.sin(rider.place * 14) * 0.004
         drawCar(ctx, c, middle, base, sway - Math.atan(STREET.slope), size)
+      }, (_x, y, _noise, _t, pose) => {
+        pose.alpha = clamp((y - navEnds) / 36)
       }),
     }
   }
