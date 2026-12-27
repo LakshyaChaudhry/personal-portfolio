@@ -43,7 +43,6 @@ export default function HomePage() {
           <a href={profile.email}>Email</a>
           <a href={profile.linkedin}>LinkedIn</a>
           <a href={profile.github}>GitHub</a>
-          <a href={profile.x}>X</a>
         </div>
       </main>
     </div>
