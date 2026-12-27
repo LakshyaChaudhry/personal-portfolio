@@ -1,4 +1,5 @@
 import { NavLink } from 'react-router-dom'
+import ThemeToggle from './ThemeToggle'
 
 const links = [
   { label: 'Home', to: '/' },
@@ -16,6 +17,7 @@ export default function SiteNav() {
           {label}
         </NavLink>
       ))}
+      <ThemeToggle />
     </nav>
   )
 }

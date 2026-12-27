@@ -9,18 +9,13 @@ const MAX_PIXEL_RATIO = 2
 const MAX_STEP_MS = 60
 /** Far past every arrival, for people who prefer no motion. */
 const SETTLED_MS = 60_000
-/** Share of the window a pinned picture takes on phones. */
-const PINNED_HEIGHT = 0.45
-
 export type MountedArt = {
   setDark: (dark: boolean) => void
   destroy: () => void
 }
 
-type Options = { pinned: boolean; dark: boolean }
-
 /** Runs a scene on a canvas. Returns null when 2D canvas is unavailable: the page reads fine without it. */
-export function mountArt(canvas: HTMLCanvasElement, create: SceneFactory, options: Options): MountedArt | null {
+export function mountArt(canvas: HTMLCanvasElement, create: SceneFactory, options: { dark: boolean }): MountedArt | null {
   const ctx = canvas.getContext('2d')
   const page = canvas.parentElement
   if (ctx === null || page === null) return null
@@ -71,6 +66,11 @@ export function mountArt(canvas: HTMLCanvasElement, create: SceneFactory, option
       push.apply(x, y, at)
       if (color !== fill) ctx.fillStyle = fill = color
       ctx.globalAlpha = Math.min(1, alpha)
+      if (radius < 1.05) {
+        // Too small to tell from a circle, and far quicker to draw.
+        ctx.fillRect(at.x - radius * 0.89, at.y - radius * 0.89, radius * 1.78, radius * 1.78)
+        return
+      }
       ctx.beginPath()
       ctx.arc(at.x, at.y, radius, 0, TAU)
       ctx.fill()
@@ -116,7 +116,7 @@ export function mountArt(canvas: HTMLCanvasElement, create: SceneFactory, option
     const screen = Math.max(MIN_SCREEN, window.innerHeight)
     const phone = page.clientWidth <= PHONE_WIDTH
     width = page.clientWidth
-    height = options.pinned && phone ? Math.round(screen * PINNED_HEIGHT) : page.clientHeight
+    height = page.clientHeight
     if (width === 0 || height === 0) return
     const ratio = Math.min(MAX_PIXEL_RATIO, window.devicePixelRatio || 1)
     canvas.style.width = `${width}px`
@@ -166,33 +166,13 @@ export function mountArt(canvas: HTMLCanvasElement, create: SceneFactory, option
     if (!reducedMotion.matches) scene?.click?.(clock)
     setActive(event.target)
   }
-  /** Phones: the picture follows the entry in the middle of the space below it. */
-  const onScroll = () => {
-    if (!stage?.phone) return
-    const middle = window.innerHeight * (1 + PINNED_HEIGHT) * 0.47
-    let nearest: Element | null = null
-    let best = Infinity
-    entries().forEach((entry) => {
-      const { top, bottom } = entry.getBoundingClientRect()
-      const distance = Math.abs((top + bottom) / 2 - middle)
-      if (distance < best) [best, nearest] = [distance, entry]
-    })
-    // At either end of the page the first and last entries may never reach the middle.
-    const list = entries()
-    if (window.scrollY < 8) nearest = list[0]
-    else if (window.scrollY + window.innerHeight > document.documentElement.scrollHeight - 8) nearest = list[list.length - 1]
-    setActive(nearest)
-  }
-
   page.addEventListener('pointermove', onPointerMove)
   page.addEventListener('pointerleave', onPointerLeave)
   page.addEventListener('focusin', onFocus)
   page.addEventListener('click', onClick)
-  if (options.pinned) window.addEventListener('scroll', onScroll, { passive: true })
   reducedMotion.addEventListener('change', start)
   const observer = new ResizeObserver(() => {
-    const phone = page.clientWidth <= PHONE_WIDTH
-    if (page.clientWidth !== width || (!(options.pinned && phone) && page.clientHeight !== height)) build()
+    if (page.clientWidth !== width || page.clientHeight !== height) build()
   })
   observer.observe(page)
   build()
@@ -210,7 +190,6 @@ export function mountArt(canvas: HTMLCanvasElement, create: SceneFactory, option
       page.removeEventListener('pointerleave', onPointerLeave)
       page.removeEventListener('focusin', onFocus)
       page.removeEventListener('click', onClick)
-      window.removeEventListener('scroll', onScroll)
       reducedMotion.removeEventListener('change', start)
     },
   }

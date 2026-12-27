@@ -1,39 +1,29 @@
-import { keepsake } from '@/components/art/keepsakes'
+import { globe } from '@/components/art/globe'
 import LandmarkPage from '@/components/site/LandmarkPage'
 
-/** One entry per picture in keepsakes.ts, in the same order. */
+/** Each marked phrase brings its icon forward. Keep them in the order of `icons` in globe.ts. */
 export default function AboutPage() {
   return (
-    <LandmarkPage name="about" title="About" scene={keepsake} pinned>
-      <section data-entry className="lead">
-        <h2>Speaking</h2>
-        <p>
-          Before research, there was speech and debate. I competed in extemporaneous speaking: you draw a question about
-          the world, get thirty minutes to prepare, and then give a seven-minute speech. I won a national championship
-          in it with the NSDA.
-        </p>
-        <p>
-          I’ve also been a founding member of the Vancouver Debate Academy, where I coached younger speakers, and a Global
-          Youth Ambassador for the Foundation for the Support of the United Nations, advising its global board on youth
-          engagement.
-        </p>
-      </section>
-      <section data-entry>
-        <h2>Travel</h2>
-        <p>I love traveling. I flew 107,220 miles in 2025.</p>
-      </section>
-      <section data-entry>
-        <h2>Photography</h2>
-        <p>My Fujifilm comes along. I call it “zero effort” photography.</p>
-      </section>
-      <section data-entry>
-        <h2>Golf</h2>
-        <p>I’m still working on my swing.</p>
-      </section>
-      <section data-entry>
-        <h2>Music</h2>
-        <p>I listened to 116,267 minutes of music in 2025, and I love going to concerts.</p>
-      </section>
+    <LandmarkPage name="about" title="About" scene={globe}>
+      <p>
+        I found my footing in <span data-entry>speech and debate</span> as a founding member of the Vancouver Debate
+        Academy. I competed in extemporaneous speaking, won a national championship, and eventually returned to coach the
+        very event that gave me a voice.
+      </p>
+      <p>
+        I love <span data-entry>traveling</span> and practicing what I call{' '}
+        <span data-entry>“zero-effort photography”</span> on my Fujifilm. I’m an{' '}
+        <span data-entry>avid music listener</span>, frequent concertgoer, and an{' '}
+        <span data-entry>increasingly impatient golfer</span> who’s convinced he’s one adjustment away.
+      </p>
+      <p>
+        As a kid, I found something magical about building things that made people’s lives a little easier. Today, I’m
+        curious about machines that act on their own and the illusion of decision-making in language models.
+      </p>
+      <p>
+        I hope that curiosity continues to lead me into unfamiliar territory, and that I spend much of my life being a
+        beginner at something.
+      </p>
     </LandmarkPage>
   )
 }

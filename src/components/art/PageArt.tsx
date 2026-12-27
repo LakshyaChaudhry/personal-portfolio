@@ -8,14 +8,13 @@ import type { SceneFactory } from './halftone'
 type Props = {
   scene: SceneFactory
   /** On phones, keep the picture in view and match it to the entry being read. */
-  pinned?: boolean
 }
 
 /**
  * The halftone picture behind a page. Place it first inside a positioned
  * element whose list entries are marked with `data-entry`.
  */
-export default function PageArt({ scene, pinned = false }: Props) {
+export default function PageArt({ scene }: Props) {
   const isDark = useIsDark()
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const artRef = useRef<MountedArt | null>(null)
@@ -24,18 +23,18 @@ export default function PageArt({ scene, pinned = false }: Props) {
   useLayoutEffect(() => {
     const canvas = canvasRef.current
     if (canvas === null) return
-    const art = mountArt(canvas, scene, { pinned, dark: document.documentElement.classList.contains('dark') })
+    const art = mountArt(canvas, scene, { dark: document.documentElement.classList.contains('dark') })
     artRef.current = art
     return () => {
       fadeOut(canvas)
       art?.destroy()
       artRef.current = null
     }
-  }, [scene, pinned])
+  }, [scene])
 
   useEffect(() => {
     artRef.current?.setDark(isDark)
   }, [isDark])
 
-  return <canvas ref={canvasRef} className={pinned ? 'page-art pinned' : 'page-art'} aria-hidden="true" />
+  return <canvas ref={canvasRef} className="page-art" aria-hidden="true" />
 }

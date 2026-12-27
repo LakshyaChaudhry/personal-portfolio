@@ -1,10 +1,9 @@
-import { circle, clamp, easeInOut, easeOut, halftone, linear, mix, polygon, TAU } from './halftone'
-import type { SceneFactory, Stage } from './halftone'
+import { circle, easeInOut, easeOut, linear, mix, polygon, TAU } from './halftone'
 import { withAlpha } from './palette'
+import type { Palette } from './palette'
 
 /** Drawn around 0, 0 in a box 100 units wide. */
-type Keepsake = (ctx: CanvasRenderingContext2D, t: number, stage: Stage, frame: Frame) => void
-type Frame = { lookX: number; lookY: number; shutter: number }
+export type Keepsake = (ctx: CanvasRenderingContext2D, t: number, palette: Palette) => void
 
 const box = (ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number, fill: string | CanvasGradient) => {
   ctx.fillStyle = fill
@@ -13,7 +12,7 @@ const box = (ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: 
   ctx.fill()
 }
 
-const microphone: Keepsake = (ctx, t, { palette: c }) => {
+export const microphone: Keepsake = (ctx, t, c) => {
   // Sound, leaving on both sides
   ctx.lineWidth = 1.7
   for (let i = 0; i < 4; i++) {
@@ -50,43 +49,25 @@ const microphone: Keepsake = (ctx, t, { palette: c }) => {
   box(ctx, -1.5, -40, 3, 24, 1, c.mist)
 }
 
-const airplaneWindow: Keepsake = (ctx, t, { palette: c }) => {
-  box(ctx, -31, -43, 62, 86, 27, linear(ctx, [-31, -43], [31, 43], c.pale, c.mist))
-  box(ctx, -26.5, -38.5, 53, 77, 23, c.sea)
-  ctx.save()
+export const airplane: Keepsake = (ctx, _t, c) => {
+  polygon(ctx, [[-3, -3], [-24, -31], [-14, -31], [14, -3]], c.mist)
+  polygon(ctx, [[-36, -3], [-49, -20], [-41, -20], [-27, -4]], c.red)
+  ctx.fillStyle = linear(ctx, [0, -9], [0, 10], c.pale, c.mist)
   ctx.beginPath()
-  ctx.roundRect(-23.5, -35.5, 47, 71, 20)
-  ctx.clip()
-  ctx.clearRect(-24, -36, 48, 72)
-  ctx.fillStyle = linear(ctx, [0, -36], [0, 30], withAlpha(c.mist, 0.85), withAlpha(c.mist, 0.28))
-  ctx.fillRect(-24, -36, 48, 72)
-  circle(ctx, 6, -5 + Math.sin(t * 0.0003) * 2, 10.5, linear(ctx, [0, -16], [0, 6], c.sun, c.sunLow))
-  // Clouds slide by at two speeds
-  for (let i = 0; i < 7; i++) {
-    const near = i % 2
-    const x = 42 - ((t * (near ? 0.007 : 0.0035) + i * 23) % 84)
-    const y = near ? 23 + (i % 3) * 4 : 12 + (i % 3) * 3
-    ctx.fillStyle = near ? c.pale : withAlpha(c.pale, 0.75)
-    for (const [dx, dy, r] of [[-7, 1, 4.5], [0, -1.5, 6], [7, 1, 4.8]]) {
-      ctx.beginPath()
-      ctx.ellipse(x + dx, y + dy, r * 1.5, r, 0, 0, TAU)
-      ctx.fill()
-    }
-  }
-  polygon(ctx, [[26, 17], [-14, 11], [-17.5, 11.5], [26, 35]], linear(ctx, [0, 10], [0, 32], c.red, c.rust))
-  polygon(ctx, [[-12.5, 12], [-18, 12], [-20.5, 2.5], [-18, 2.5]], c.red)
-  ctx.restore()
-  // Half-raised shade
-  ctx.save()
-  ctx.beginPath()
-  ctx.roundRect(-23.5, -35.5, 47, 71, 20)
-  ctx.clip()
-  ctx.fillStyle = linear(ctx, [0, -36], [0, -19], c.pale, c.pale, c.mist)
-  ctx.fillRect(-24, -36, 48, 15)
-  ctx.restore()
+  ctx.moveTo(-46, -4)
+  ctx.lineTo(28, -9)
+  ctx.quadraticCurveTo(48, -7, 48, 1)
+  ctx.quadraticCurveTo(46, 8, 28, 9)
+  ctx.lineTo(-30, 7)
+  ctx.closePath()
+  ctx.fill()
+  ctx.fillStyle = c.ink
+  for (let x = -22; x < 26; x += 8) ctx.fillRect(x, -4, 4.4, 4.4)
+  polygon(ctx, [[34, -7], [42, -5], [43, -1], [34, -1]], c.sea)
+  polygon(ctx, [[-2, 3], [-28, 38], [-16, 38], [19, 4]], linear(ctx, [0, 0], [-20, 38], c.red, c.rust))
 }
 
-const camera: Keepsake = (ctx, t, { palette: c }, { lookX, lookY, shutter }) => {
+export const camera: Keepsake = (ctx, t, c) => {
   // Dials and shutter button
   box(ctx, 25, -31.5, 9, 5, 1, linear(ctx, [25, 0], [34, 0], c.mist, c.ink))
   box(ctx, 37, -30.5, 6, 4, 1, linear(ctx, [37, 0], [43, 0], c.pale, c.sea))
@@ -105,23 +86,22 @@ const camera: Keepsake = (ctx, t, { palette: c }, { lookX, lookY, shutter }) => 
   circle(ctx, 0, 1, 20.6, linear(ctx, [-16, -16], [16, 16], c.mist, c.sea))
   circle(ctx, 0, 1, 18.2, c.ink)
   circle(ctx, 0, 1, 15.2, linear(ctx, [-12, -12], [12, 14], c.sea, c.rust))
-  const open = (9.6 + 0.7 * Math.sin(t * 0.0011)) * shutter
+  const open = 9.6 + 0.7 * Math.sin(t * 0.0011)
   const blades = Array.from({ length: 7 }, (_, i) => {
     const turn = (i / 7) * TAU + open * 0.07
     return [Math.cos(turn) * open, 1 + Math.sin(turn) * open] as const
   })
   polygon(ctx, blades, c.ink)
-  if (open > 3) {
-    circle(ctx, lookX * 6, 1 + lookY * 6, 2.7 * Math.min(1, open / 8), c.sun)
-    ctx.globalAlpha = 0.5
-    circle(ctx, -lookX * 4.8, 1 - lookY * 4.8, 1.2, c.sun)
-    ctx.globalAlpha = 1
-  }
+  // Glints
+  circle(ctx, -3.6, -3.2, 2.7, c.sun)
+  ctx.globalAlpha = 0.5
+  circle(ctx, 2.9, 4.4, 1.2, c.sun)
+  ctx.globalAlpha = 1
 }
 
 const PUTT_MS = 7000
 
-const golf: Keepsake = (ctx, t, { palette: c }) => {
+export const golf: Keepsake = (ctx, t, c) => {
   ctx.fillStyle = linear(ctx, [-48, 12], [48, 40], c.mist, c.sea)
   ctx.beginPath()
   ctx.ellipse(0, 26, 48, 15, 0, 0, TAU)
@@ -157,7 +137,7 @@ const golf: Keepsake = (ctx, t, { palette: c }) => {
   circle(ctx, x, y - size * 0.4, size, c.sun)
 }
 
-const record: Keepsake = (ctx, t, { palette: c }) => {
+export const record: Keepsake = (ctx, t, c) => {
   const turn = t * 0.0011
   const [x, y, r] = [-7, 0, 40]
   circle(ctx, x, y, r, c.ink)
@@ -198,71 +178,4 @@ const record: Keepsake = (ctx, t, { palette: c }) => {
   ctx.stroke()
   polygon(ctx, [[23 + sway, 17], [27 + sway, 22], [18 + sway, 29], [14 + sway, 24]], c.red)
   circle(ctx, 41, -33, 6.4, linear(ctx, [36, -38], [46, -28], c.pale, c.sea))
-}
-
-/** One per topic on the About page, in the same order. */
-const keepsakes = [microphone, airplaneWindow, camera, golf, record] as const
-
-const SWAP_MS = 900
-const SHUTTER_MS = 620
-
-/** About: the thing being talked about. The dots shrink away and return as the next one. */
-export const keepsake: SceneFactory = (stage) => {
-  const { width, height, screen, phone } = stage
-  const size = phone ? Math.min(width * 0.74, screen * 0.33) : Math.min(width * 0.4, height * 0.68, 620)
-  const x = phone ? width * 0.5 : width * 0.74
-  const y = phone ? 74 + size * 0.46 : height * 0.52
-  const unit = size / 100
-  const frame: Frame = { lookX: -0.6, lookY: -0.7, shutter: 1 }
-  const area = { x: Math.max(0, x - size * 0.58), y: Math.max(0, y - size * 0.52), width: size * 1.16, height: size * 1.04 }
-  let shown = Math.max(0, stage.active)
-  let coming = shown
-  let swapAt = -Infinity
-  let swapped = true
-  let pressedAt = -Infinity
-
-  const picture = halftone(
-    area,
-    phone ? 3.1 : Math.max(4.2, size / 122),
-    (ctx, t) => {
-      ctx.save()
-      ctx.translate(x, y)
-      ctx.scale(unit, unit)
-      keepsakes[shown](ctx, t, stage, frame)
-      ctx.restore()
-    },
-    (dotX, dotY, noise, t, pose) => {
-      const away = Math.hypot(dotX - x, dotY - y) / size
-      const arrived = easeOut((t - away * 1700 - noise * 260) / 700)
-      // Out in the first half of a swap, back in the second.
-      const swap = clamp((t - swapAt) / SWAP_MS)
-      const spread = noise * 0.18
-      const present = swap >= 1 ? 1 : swap < 0.5 ? 1 - easeInOut((swap - spread) / 0.32) : easeInOut((swap - 0.5 - spread) / 0.32)
-      pose.alpha = arrived * Math.min(1, present * 1.6)
-      pose.scale = (0.2 + 0.8 * arrived) * present
-    },
-  )
-
-  return {
-    draw(t, pen) {
-      const wanted = stage.active
-      if (wanted >= 0 && wanted < keepsakes.length && wanted !== coming && swapped) {
-        coming = wanted
-        swapAt = t
-        swapped = false
-      }
-      if (!swapped && t - swapAt >= SWAP_MS / 2) shown = coming
-      if (t - swapAt >= SWAP_MS) swapped = true
-      const share = pen.follow(170)
-      const look = stage.pointer
-      frame.lookX += ((look ? clamp((look.x - x) / size, -1, 1) : -0.6) - frame.lookX) * share
-      frame.lookY += ((look ? clamp((look.y - y) / size, -1, 1) : -0.7) - frame.lookY) * share
-      const press = (t - pressedAt) / SHUTTER_MS
-      frame.shutter = press < 1 ? Math.abs(Math.cos(press * Math.PI)) : 1
-      picture(t, pen)
-    },
-    click(t) {
-      pressedAt = t
-    },
-  }
 }
