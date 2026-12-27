@@ -4,7 +4,7 @@ The source for [laksh.us](https://laksh.us): a full-screen halftone Golden Gate,
 
 ## ✨ Features
 
-- **Halftone bay**: a canvas scene whose dots scatter near the pointer, settle, then stop using the CPU
+- **Halftone bay**: a canvas scene whose bridge rains in on load; its dots scatter near the pointer, settle, then stop using the CPU
 - **Day and night**: click the artwork or the footer control; the choice is remembered
 - **Accessible**: keyboard and touch support, reduced motion, and a static image when canvas is unavailable
 - **MDX posts** at `/blog`, projects and earlier roles at `/projects`

@@ -4,6 +4,11 @@ import { buildScene } from './bayScene'
 const MAX_PIXEL_RATIO = 2
 const PUSH_INTERVAL_MS = 15
 const TAU = Math.PI * 2
+/** Falling dots fade in over this many pixels, so they do not pop out of the top edge. */
+const FADE_IN = 48
+
+// The bridge rains in once per page load, not each time someone returns home.
+let hasRained = false
 
 export type BayController = {
   setDark: (dark: boolean) => void
@@ -23,6 +28,7 @@ export function mountBay(canvas: HTMLCanvasElement, initialDark: boolean): BayCo
   let frame = 0
   let lastFrame: number | null = null
   let lastPush = -Infinity
+  let raining = !hasRained && !reducedMotion.matches
 
   const render = () => {
     ctx.clearRect(0, 0, width, height)
@@ -31,9 +37,11 @@ export function mountBay(canvas: HTMLCanvasElement, initialDark: boolean): BayCo
     for (let i = 0; i < dots.length; i++) {
       const dot = dots[i]
       if (dot.color !== color) ctx.fillStyle = color = dot.color
-      ctx.globalAlpha = dot.alpha
+      const y = dot.y + dy[i]
+      if (y < -dot.size) continue
+      ctx.globalAlpha = raining && dot.bridge && dy[i] < 0 ? dot.alpha * Math.min(1, Math.max(0, y / FADE_IN)) : dot.alpha
       ctx.beginPath()
-      ctx.arc(dot.x + dx[i], dot.y + dy[i], dot.size, 0, TAU)
+      ctx.arc(dot.x + dx[i], y, dot.size, 0, TAU)
       ctx.fill()
     }
   }
@@ -47,9 +55,14 @@ export function mountBay(canvas: HTMLCanvasElement, initialDark: boolean): BayCo
   const animate = (now: number) => {
     const moving = motion.step(lastFrame === null ? 1000 / 60 : now - lastFrame)
     lastFrame = now
+    if (raining) hasRained = true
     render()
-    if (moving) frame = requestAnimationFrame(animate)
-    else stop()
+    if (moving) {
+      frame = requestAnimationFrame(animate)
+    } else {
+      raining = false
+      stop()
+    }
   }
 
   const build = () => {
@@ -61,7 +74,13 @@ export function mountBay(canvas: HTMLCanvasElement, initialDark: boolean): BayCo
     canvas.width = Math.round(width * ratio)
     canvas.height = Math.round(height * ratio)
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
+    const clock = motion.rainClock
     motion = new BayMotion(buildScene(width, height, dark))
+    // A resize or theme change mid-rain picks up where it was.
+    if (raining) {
+      motion.startRain(height, clock)
+      frame = requestAnimationFrame(animate)
+    }
     render()
   }
 
@@ -79,7 +98,9 @@ export function mountBay(canvas: HTMLCanvasElement, initialDark: boolean): BayCo
 
   // Someone may turn on reduced motion while dots are still in flight.
   const onReducedMotion = () => {
-    if (reducedMotion.matches) build()
+    if (!reducedMotion.matches) return
+    raining = false
+    build()
   }
 
   canvas.addEventListener('pointermove', onPointer)

@@ -10,6 +10,8 @@ export type Dot = {
   readonly color: string
   /** Fixed per-dot offset (-0.5 to 0.5) so a push does not look uniform. */
   readonly jitter: number
+  /** Part of the bridge itself, which rains in on load. */
+  readonly bridge: boolean
 }
 
 type Palette = Record<
@@ -79,6 +81,7 @@ export function buildScene(W: number, H: number, dark: boolean): Dot[] {
       const random = rand()
       let tone = 0
       let color = ink
+      let bridge = false
 
       // Sun, and stars at night
       if (hypot(x - sunX * W, y - sunY * H) / sunRadius < 1) {
@@ -128,14 +131,17 @@ export function buildScene(W: number, H: number, dark: boolean): Dot[] {
         if (fromCable < 1.02) {
           tone = 1.07 - 0.54 * fromCable
           color = rust
+          bridge = true
         }
         if (v > cable && v < deck && i % 3 === 0) {
           tone = 0.58
           color = red
+          bridge = true
         }
         if (abs(v - deck) * H < grid * 1.25) {
           tone = 1.02
           color = v < deck ? red : ink
+          bridge = true
         }
       }
 
@@ -149,10 +155,12 @@ export function buildScene(W: number, H: number, dark: boolean): Dot[] {
         if (leg || brace) {
           tone = 1.08
           color = across < 0 ? red : rust
+          bridge = true
         }
         if (z > 0.955 && abs(across) < half + 1.4) {
           tone = 1.1
           color = ink
+          bridge = true
         }
       }
 
@@ -161,6 +169,7 @@ export function buildScene(W: number, H: number, dark: boolean): Dot[] {
       if (v > hill && v < 0.825 && u < leftTower - 0.036) {
         tone = 0.53 + random * 0.52 + min(0.32, v - hill)
         color = random + v - hill > 0.72 ? ink : sea
+        bridge = false
       }
 
       for (const [birdX, birdY] of birds) {
@@ -168,6 +177,7 @@ export function buildScene(W: number, H: number, dark: boolean): Dot[] {
         if (wing < 2.3 && abs((y - birdY * H) / grid + wing * 0.53) < 0.63) {
           tone = 0.76
           color = ink
+          bridge = false
         }
       }
 
@@ -179,6 +189,7 @@ export function buildScene(W: number, H: number, dark: boolean): Dot[] {
           alpha: min(1, tone * 1.32),
           size: grid * min(0.511, tone * 0.48),
           color,
+          bridge,
         })
       }
     }

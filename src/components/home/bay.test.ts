@@ -53,3 +53,28 @@ it('settles completely and reports it, so the frame loop can stop', () => {
   expect(motion.dx.every((value) => value === 0)).toBe(true)
   expect(motion.dy.every((value) => value === 0)).toBe(true)
 })
+
+it('rains the bridge in from above, then leaves every dot in its place', () => {
+  const motion = new BayMotion(scene)
+  motion.startRain(657, 0)
+  scene.forEach((dot, i) => {
+    if (dot.bridge) expect(dot.y + motion.dy[i]).toBeLessThan(0)
+    else expect(motion.dy[i]).toBe(0)
+  })
+  let elapsed = 1000 / 60
+  while (motion.step(1000 / 60)) elapsed += 1000 / 60
+  expect(elapsed).toBeGreaterThan(1200)
+  expect(elapsed).toBeLessThan(3500)
+  expect(motion.dy.every((value) => value === 0)).toBe(true)
+})
+
+it('resumes the rain at the same point after a redraw', () => {
+  const running = new BayMotion(scene)
+  running.startRain(657, 0)
+  for (let i = 0; i < 50; i++) running.step(1000 / 60)
+  const redrawn = new BayMotion(scene)
+  redrawn.startRain(657, running.rainClock)
+  const airborne = scene.map((_, i) => i).filter((i) => redrawn.dy[i] < -20)
+  expect(airborne.length).toBeGreaterThan(100)
+  for (const i of airborne) expect(redrawn.dy[i]).toBeCloseTo(running.dy[i], 1)
+})
