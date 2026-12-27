@@ -138,6 +138,9 @@ export function mountArt(canvas: HTMLCanvasElement, create: SceneFactory, option
       },
       textLines,
       light,
+      redraw: () => {
+        if (reducedMotion.matches) renderStill()
+      },
     }
     scene = create(stage)
     start()
@@ -166,6 +169,7 @@ export function mountArt(canvas: HTMLCanvasElement, create: SceneFactory, option
     if (!reducedMotion.matches) scene?.click?.(clock)
     setActive(event.target)
   }
+
   page.addEventListener('pointermove', onPointerMove)
   page.addEventListener('pointerleave', onPointerLeave)
   page.addEventListener('focusin', onFocus)

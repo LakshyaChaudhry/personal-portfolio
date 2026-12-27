@@ -5,7 +5,7 @@ The source for [laksh.us](https://laksh.us): a full-screen halftone Golden Gate,
 ## ✨ Features
 
 - **Halftone bay**: a canvas scene that arrives in order (the tide washes in, the bridge lifts out of it, the sun rises); any input skips it. Its dots scatter near the pointer, settle, then stop using the CPU
-- **A picture per page**: a lighthouse on Research, a bridge tower on Work, pelicans on Posts, and a turning globe with small icons in orbit on About, all drawn as moving halftone dots
+- **A picture per page**: a lighthouse on Research, a cable car on Work that climbs from the first projects to the newest role, pelicans on Posts, and a turning globe with small icons in orbit on About, all drawn as moving halftone dots
 - **Day and night**: click the half-circle in the header, or the bridge on the landing; the choice is remembered
 - **Accessible**: keyboard and touch support, reduced motion, and a static image when canvas is unavailable
 - **MDX posts** at `/blog`, projects and earlier roles at `/projects`
@@ -36,7 +36,7 @@ src/
 │   └── blog/           # MDX posts
 ├── data/projects.ts    # Research, projects, roles and programs
 ├── domain/cards.ts     # Types and validation for that data
-├── lib/                # Day and night preference, entrance state
+├── lib/                # Day and night preference, entrance state, the cable car's ride
 └── styles/tide.css     # Colors, type and layout
 ```
 

@@ -37,6 +37,8 @@ export type Stage = {
   textLines: () => Box[]
   /** Marks list entry `index` as lit, or none for -1. */
   light: (index: number) => void
+  /** With motion off, draws again after something other than the pointer changed. */
+  redraw: () => void
 }
 
 export type Pen = {

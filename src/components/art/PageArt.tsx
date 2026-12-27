@@ -7,7 +7,6 @@ import type { SceneFactory } from './halftone'
 
 type Props = {
   scene: SceneFactory
-  /** On phones, keep the picture in view and match it to the entry being read. */
 }
 
 /**

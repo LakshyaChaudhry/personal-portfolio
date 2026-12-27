@@ -224,7 +224,7 @@ body {
   color: var(--hot);
 }
 
-.landmark :is(p, time, .links, .more) {
+.landmark :is(p, time, .links) {
   color: var(--gray);
   font-size: clamp(16px, 1.18vw, 18px);
 }
@@ -244,8 +244,7 @@ body {
   font-size: inherit;
 }
 
-.landmark [data-entry],
-.landmark .more {
+.landmark [data-entry] {
   animation: appear 0.9s ease var(--wait, 0.5s) backwards;
 }
 
@@ -263,31 +262,136 @@ body {
   margin-top: clamp(20px, 3.6vh, 38px);
 }
 
-/* Roles sit level with the tower's openings. See WorkPage.tsx and tower.ts. */
-.work li,
-.work .more {
-  position: absolute;
-  right: 4vw;
-  left: 47vw;
+/* The street runs on past every edge of the page. */
+.work {
+  overflow: clip;
 }
 
+/* The car holds the middle, and the roles pass below it. See WorkPage.tsx and cableCar.ts. */
 .work li {
-  top: var(--at);
-  transform: translateY(-50%);
+  position: absolute;
+  top: calc(var(--middle) + 34px);
+  left: calc(50% - 11.5vw);
+  width: 23vw;
+  --away: calc(var(--place, 0) - var(--stop));
+  text-align: center;
+  /* Only the neighbors show. Stops further off fade out before the edge cuts them. */
+  opacity: calc(0.62 * clamp(0, 4 * (1.6 - max(var(--away), -1 * var(--away))), 1));
+  transform: translate(calc(var(--away) * var(--gap)), calc(var(--away) * -1 * var(--rise)));
+  will-change: transform;
 }
 
-.work .more {
-  bottom: 26px;
-  left: auto;
-  right: 4vw;
+.work .landmark-body li {
+  animation-delay: 0.2s;
 }
 
-.work time {
-  white-space: nowrap;
+.work li:is([data-here], :hover) {
+  opacity: 1;
 }
 
-.work .more:hover {
+.work li p {
+  margin-top: 2px;
+}
+
+.work li h2 {
+  font-size: clamp(20px, 1.9vw, 32px);
+}
+
+.work [data-here] h2,
+.work li h2 button:hover {
   color: var(--hot);
+}
+
+.work h2 button {
+  cursor: pointer;
+}
+
+/* The whole stop can be clicked, not only its name. */
+.work h2 button::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.route {
+  position: absolute;
+  bottom: clamp(20px, 4.4vh, 44px);
+  left: 50%;
+  display: grid;
+  grid-template-columns: repeat(var(--stops), 1fr);
+  width: min(1120px, 92vw);
+  transform: translateX(-50%);
+  animation: appear 0.9s ease 0.5s backwards;
+}
+
+/* The line between the stops, red up to the car */
+.route::before,
+.route::after {
+  position: absolute;
+  top: 9px;
+  left: calc(50% / var(--stops));
+  width: calc(100% - 100% / var(--stops));
+  height: 2px;
+  background: var(--rule);
+  content: "";
+}
+
+.route::after {
+  background: var(--hot);
+  transform: scaleX(calc(1 - var(--stop) / (var(--stops) - 1)));
+  transform-origin: left;
+  transition: transform 0.5s ease;
+}
+
+.route button {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  color: var(--gray);
+  font-size: clamp(14px, 1.08vw, 17px);
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.route button::before {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--gray);
+  border-radius: 50%;
+  background: var(--paper);
+  content: "";
+  transition: background 0.25s, border-color 0.25s, scale 0.25s;
+}
+
+.route button:hover {
+  color: var(--hot);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.route button:hover::before,
+.route [aria-current]::before,
+.route [aria-current] ~ button:hover::before {
+  border-color: var(--hot);
+}
+
+/* Stops already passed */
+.route button:not([aria-current]):not([aria-current] ~ button)::before {
+  border-color: var(--hot);
+}
+
+.route [aria-current] {
+  color: var(--hot);
+}
+
+.route [aria-current]::before {
+  background: var(--hot);
+  scale: 1.35;
 }
 
 .posts li {
@@ -353,17 +457,26 @@ body {
     font-size: 21px;
   }
 
-  .work .landmark-body {
-    min-height: max(720px, var(--screen));
-  }
-
   .work li {
-    right: 5vw;
-    left: 41vw;
+    position: relative;
+    top: auto;
+    left: auto;
+    width: auto;
+    text-align: left;
+    opacity: 1;
+    transform: none;
   }
 
-  .work .more {
-    right: 5vw;
+  .work li + li {
+    margin-top: 18px;
+  }
+
+  .work li h2 {
+    font-size: 21px;
+  }
+
+  .route {
+    display: none;
   }
 
   .posts li {
@@ -383,7 +496,7 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .landmark [data-entry],
-  .landmark .more,
+  .route,
   .about .landmark-body p {
     animation: none;
   }
