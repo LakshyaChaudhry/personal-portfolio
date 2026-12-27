@@ -1,5 +1,6 @@
 import { Routes, Route } from "react-router-dom";
 import Layout from "./components/Layout";
+import PageMetadata from "./components/site/PageMetadata";
 import ScrollManager from "./components/site/ScrollManager";
 import HomePage from "./pages/HomePage";
 import ResearchPage from "./pages/ResearchPage";
@@ -12,6 +13,7 @@ import BlogPost from "./components/blog/BlogPost";
 export default function App() {
   return (
     <Layout>
+      <PageMetadata />
       <ScrollManager />
       <Routes>
         <Route path="/" element={<HomePage />} />
